@@ -1,0 +1,72 @@
+{
+  "@@locale": "en",
+  "appTitle": "VocabLearn",
+  "@appTitle": { "description": "App name" },
+
+  "homeGreeting": "Welcome back, {name}!",
+  "@homeGreeting": {
+    "description": "Home screen greeting",
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "levelLocked": "Locked",
+  "@levelLocked": { "description": "Locked level label" },
+
+  "wordsCount": "{count} words",
+  "@wordsCount": {
+    "description": "Word count label",
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "lessonTitle": "Lesson",
+  "lessonComplete": "Lesson Complete!",
+  "xpEarned": "+{xp} XP",
+  "@xpEarned": {
+    "placeholders": { "xp": { "type": "int" } }
+  },
+  "wordsLearned": "Words Learned",
+  "accuracy": "Accuracy",
+  "continueBtn": "Continue",
+
+  "reviewTitle": "Review",
+  "reviewDone": "Session done!",
+  "noReviewsDue": "No reviews due!",
+  "reviewedCount": "Reviewed {count} words",
+  "@reviewedCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "ratingAgain": "Again",
+  "ratingGood": "Good",
+  "ratingEasy": "Easy",
+
+  "tapToFlip": "Tap card to flip",
+
+  "puzzleTitle": "Puzzle",
+  "puzzleCorrect": "Correct!",
+  "puzzleAnswer": "Answer: {word}",
+  "@puzzleAnswer": {
+    "placeholders": { "word": { "type": "String" } }
+  },
+  "puzzleHint": "Tap letters to build the word",
+  "nextBtn": "Next",
+  "finishBtn": "Finish",
+
+  "profileTitle": "Profile",
+  "streak": "Streak",
+  "xp": "XP",
+  "settings": "Settings",
+  "logout": "Log out",
+
+  "loginTitle": "Log in",
+  "registerTitle": "Create Account",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "nameLabel": "Name",
+  "noAccount": "Don't have an account? Sign up",
+  "invalidEmail": "Enter a valid email",
+  "passwordTooShort": "Min 6 characters",
+  "enterName": "Enter your name",
+
+  "gotItBtn": "Got it",
+  "dontKnowBtn": "Don't know"
+}

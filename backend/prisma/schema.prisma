@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MediaType {
+  video
+  image
+  none
+}
+
+model Level {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique // e.g. 'A1', 'A2', 'B1'
+  name      String
+  sortOrder Int      @default(0)
+  words     Word[]
+  users     User[]   @relation("CurrentLevel")
+
+  @@map("levels")
+}
+
+model Word {
+  id              Int            @id @default(autoincrement())
+  levelId         Int
+  englishText     String
+  kurdishText     String         // Sorani Kurdish
+  phonetic        String?
+  partOfSpeech    String?        // noun, verb, adj, etc.
+  englishExample  String?
+  kurdishExample  String?
+  mediaType       MediaType      @default(none)
+  videoUrl        String?
+  audioUrl        String?
+  level           Level          @relation(fields: [levelId], references: [id])
+  progress        UserProgress[]
+
+  @@map("words")
+}
+
+model User {
+  id             Int            @id @default(autoincrement())
+  name           String
+  email          String         @unique
+  passwordHash   String
+  currentLevelId Int?
+  xp             Int            @default(0)
+  streak         Int            @default(0)
+  lastActiveDate DateTime?
+  createdAt      DateTime       @default(now())
+  currentLevel   Level?         @relation("CurrentLevel", fields: [currentLevelId], references: [id])
+  progress       UserProgress[]
+
+  @@map("users")
+}
+
+model UserProgress {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  wordId      Int
+  status      String   @default("new") // new | learning | review | mastered
+  interval    Int      @default(1)     // SM-2 interval in days
+  easeFactor  Float    @default(2.5)   // SM-2 ease factor
+  repetitions Int      @default(0)
+  nextReview  DateTime @default(now())
+  lastReview  DateTime?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word        Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@map("user_progress")
+}

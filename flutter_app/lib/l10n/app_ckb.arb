@@ -1,0 +1,72 @@
+{
+  "@@locale": "ckb",
+  "appTitle": "فێربوونی وشە",
+  "@appTitle": { "description": "App name in Sorani Kurdish" },
+
+  "homeGreeting": "بەخێربێیتەوە، {name}!",
+  "@homeGreeting": {
+    "description": "Home screen greeting",
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "levelLocked": "قفڵکراوە",
+  "@levelLocked": { "description": "Locked level label" },
+
+  "wordsCount": "{count} وشە",
+  "@wordsCount": {
+    "description": "Word count label",
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "lessonTitle": "وانە",
+  "lessonComplete": "وانەکە تەواو بوو!",
+  "xpEarned": "+{xp} XP",
+  "@xpEarned": {
+    "placeholders": { "xp": { "type": "int" } }
+  },
+  "wordsLearned": "وشە فێربوواو",
+  "accuracy": "تەواوی",
+  "continueBtn": "بەردەوامبە",
+
+  "reviewTitle": "پێداچوونەوە",
+  "reviewDone": "دانیشتنەکە تەواو بوو!",
+  "noReviewsDue": "هیچ پێداچوونەوەیەک نییە!",
+  "reviewedCount": "{count} وشە پێداچوونەوەی کراوە",
+  "@reviewedCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "ratingAgain": "دووبارە",
+  "ratingGood": "باش",
+  "ratingEasy": "ئاسان",
+
+  "tapToFlip": "تووشبکە بۆ زیان کردن",
+
+  "puzzleTitle": "گەمە",
+  "puzzleCorrect": "ڕاستە!",
+  "puzzleAnswer": "وەڵام: {word}",
+  "@puzzleAnswer": {
+    "placeholders": { "word": { "type": "String" } }
+  },
+  "puzzleHint": "تووشی نامەکان بکە بۆ دروستکردنی وشەکە",
+  "nextBtn": "دواتر",
+  "finishBtn": "کۆتایی",
+
+  "profileTitle": "پرۆفایل",
+  "streak": "زنجیرە",
+  "xp": "XP",
+  "settings": "ڕێکخستنەکان",
+  "logout": "دەرچوون",
+
+  "loginTitle": "چوونەژوورەوە",
+  "registerTitle": "هەژمار دروست بکە",
+  "emailLabel": "ئیمەیل",
+  "passwordLabel": "ووشەی نهێنی",
+  "nameLabel": "ناو",
+  "noAccount": "هەژمارت نییە؟ تۆمارببە",
+  "invalidEmail": "ئیمەیلێکی دروست بنووسە",
+  "passwordTooShort": "کەمترین ٦ نامە",
+  "enterName": "ناوت بنووسە",
+
+  "gotItBtn": "فێربوومەتێ",
+  "dontKnowBtn": "نازانم"
+}

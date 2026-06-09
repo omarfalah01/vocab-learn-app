@@ -43,15 +43,23 @@ class ProgressResponse with _$ProgressResponse {
 
 // Used to pass lesson results to the complete screen
 class LessonResult {
+  final int levelId;
   final int xpEarned;
   final int wordsLearned;
   final int totalWords;
   final double accuracy;
+  final int stars;
+  final int finalScore;
+  final double averageSeconds;
 
   const LessonResult({
+    required this.levelId,
     required this.xpEarned,
     required this.wordsLearned,
     required this.totalWords,
     required this.accuracy,
+    this.stars = 0,
+    this.finalScore = 0,
+    this.averageSeconds = 0,
   });
 }

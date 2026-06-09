@@ -7,9 +7,11 @@ part 'level.g.dart';
 class Level with _$Level {
   const factory Level({
     required int id,
+    required int sectionId,
     required String code,
     required String name,
     required int sortOrder,
+    @Default(0) int stars,
     @JsonKey(name: '_count') LevelCount? count,
   }) = _Level;
 

@@ -13,15 +13,47 @@ enum MediaType {
   none
 }
 
-model Level {
-  id        Int      @id @default(autoincrement())
-  code      String   @unique // e.g. 'A1', 'A2', 'B1'
-  name      String
-  sortOrder Int      @default(0)
-  words     Word[]
-  users     User[]   @relation("CurrentLevel")
+model Section {
+  id        Int     @id @default(autoincrement())
+  slug      String  @unique
+  title     String
+  sortOrder Int     @default(0)
+  levels    Level[]
 
+  @@map("sections")
+}
+
+model Level {
+  id        Int         @id @default(autoincrement())
+  sectionId Int
+  code      String
+  name      String
+  sortOrder Int         @default(0)
+  section   Section     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  words     Word[]
+  exercises Exercise[]
+  users     User[]      @relation("CurrentLevel")
+  stars     LevelStar[]
+
+  @@unique([sectionId, code])
   @@map("levels")
+}
+
+// A single ordered step inside a level's lesson.
+// `type` selects which UI is rendered; `data` holds the type-specific payload.
+// Levels can mix any number of steps in any order; missing types are simply absent.
+model Exercise {
+  id        Int      @id @default(autoincrement())
+  levelId   Int
+  wordId    Int?
+  type      String
+  sortOrder Int      @default(0)
+  data      Json
+  level     Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  word      Word?    @relation(fields: [wordId], references: [id], onDelete: SetNull)
+
+  @@index([levelId, sortOrder])
+  @@map("exercises")
 }
 
 model Word {
@@ -36,8 +68,9 @@ model Word {
   mediaType       MediaType      @default(none)
   videoUrl        String?
   audioUrl        String?
-  level           Level          @relation(fields: [levelId], references: [id])
+  level           Level          @relation(fields: [levelId], references: [id], onDelete: Cascade)
   progress        UserProgress[]
+  exercises       Exercise[]
 
   @@map("words")
 }
@@ -54,8 +87,23 @@ model User {
   createdAt      DateTime       @default(now())
   currentLevel   Level?         @relation("CurrentLevel", fields: [currentLevelId], references: [id])
   progress       UserProgress[]
+  levelStars     LevelStar[]
 
   @@map("users")
+}
+
+// Best star rating (0–3) a user has earned for a level. Never downgraded.
+model LevelStar {
+  id      Int   @id @default(autoincrement())
+  userId  Int
+  levelId Int
+  stars   Int   @default(0)
+  score   Int   @default(0) // best final score 0–100
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level   Level @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, levelId])
+  @@map("level_stars")
 }
 
 model UserProgress {

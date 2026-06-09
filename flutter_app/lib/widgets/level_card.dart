@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/level.dart';
+import '../theme/app_theme.dart';
 
 class LevelCard extends StatelessWidget {
   final Level level;
@@ -8,21 +9,9 @@ class LevelCard extends StatelessWidget {
 
   const LevelCard({super.key, required this.level, required this.isUnlocked, this.onTap});
 
-  Color _levelColor(String code) {
-    return switch (code) {
-      'A1' => const Color(0xFF4CAF50),
-      'A2' => const Color(0xFF8BC34A),
-      'B1' => const Color(0xFF2196F3),
-      'B2' => const Color(0xFF9C27B0),
-      'C1' => const Color(0xFFFF9800),
-      'C2' => const Color(0xFFF44336),
-      _ => Colors.grey,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
-    final color = _levelColor(level.code);
+    final color = levelColorForSortOrder(level.sortOrder);
     final theme = Theme.of(context);
     final wordCount = level.count?.words ?? 0;
 

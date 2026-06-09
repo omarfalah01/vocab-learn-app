@@ -77,7 +77,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
     final wordsAsync = ref.watch(levelWordsProvider(widget.levelId));
 
     return wordsAsync.when(
-      loading: () => const Scaffold(backgroundColor: AppColors.background, body: Center(child: CircularProgressIndicator(color: AppColors.primary))),
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator(color: AppColors.primary))),
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       data: (words) {
         if (words.isEmpty) return const Scaffold(body: Center(child: Text('No words')));
@@ -85,7 +85,6 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
         final word = _current!;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(

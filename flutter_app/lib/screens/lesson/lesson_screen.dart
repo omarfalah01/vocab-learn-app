@@ -8,6 +8,8 @@ import 'package:video_player/video_player.dart';
 import '../../models/word.dart';
 import '../../models/progress.dart';
 import '../../providers/lesson_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/api_client.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/responsive.dart';
 import '../../widgets/kurdish_text.dart';
@@ -22,15 +24,24 @@ class LessonScreen extends ConsumerWidget {
 
     return sessionAsync.when(
       loading: () => const Scaffold(
-        backgroundColor: AppColors.background,
         body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       ),
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       data: (currentWord) {
         if (currentWord == null) {
           final notifier = ref.read(lessonSessionProvider(levelId).notifier);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            context.go('/lesson/complete', extra: notifier.result);
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            final result = notifier.result(levelId);
+            try {
+              await ref.read(apiClientProvider).completeLevel(
+                    levelId: levelId,
+                    xpEarned: result.xpEarned,
+                  );
+            } catch (_) {}
+            await ref.read(authStateProvider.notifier).refreshUser();
+            if (context.mounted) {
+              context.go('/lesson/complete', extra: result);
+            }
           });
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
@@ -38,7 +49,6 @@ class LessonScreen extends ConsumerWidget {
         final notifier = ref.read(lessonSessionProvider(levelId).notifier);
 
         return Scaffold(
-          backgroundColor: AppColors.background,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(

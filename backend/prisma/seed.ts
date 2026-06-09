@@ -2,13 +2,48 @@ import { PrismaClient, MediaType } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-const levels = [
-  { code: 'A1', name: 'Beginner',     sortOrder: 1 },
-  { code: 'A2', name: 'Elementary',   sortOrder: 2 },
-  { code: 'B1', name: 'Intermediate', sortOrder: 3 },
-  { code: 'B2', name: 'Upper-Intermediate', sortOrder: 4 },
-  { code: 'C1', name: 'Advanced',     sortOrder: 5 },
-  { code: 'C2', name: 'Mastery',      sortOrder: 6 },
+const sections = [
+  {
+    slug: 'cefr-vocabulary',
+    title: 'CEFR English Vocabulary',
+    sortOrder: 1,
+    levels: [
+      { code: 'A1', name: 'Beginner', sortOrder: 1 },
+      { code: 'A2', name: 'Elementary', sortOrder: 2 },
+      { code: 'B1', name: 'Intermediate', sortOrder: 3 },
+      { code: 'B2', name: 'Upper-Intermediate', sortOrder: 4 },
+      { code: 'C1', name: 'Advanced', sortOrder: 5 },
+      { code: 'C2', name: 'Mastery', sortOrder: 6 },
+    ],
+  },
+  {
+    slug: 'everyday-phrases',
+    title: 'Phrases for everyday chat',
+    sortOrder: 2,
+    levels: [
+      { code: '1', name: 'Greetings', sortOrder: 1 },
+      { code: '2', name: 'Introductions', sortOrder: 2 },
+      { code: '3', name: 'Small talk', sortOrder: 3 },
+      { code: '4', name: 'At the shop', sortOrder: 4 },
+      { code: '5', name: 'Asking directions', sortOrder: 5 },
+      { code: '6', name: 'Food & drink', sortOrder: 6 },
+      { code: '7', name: 'Making plans', sortOrder: 7 },
+    ],
+  },
+  {
+    slug: 'travel-english',
+    title: 'Travel & life abroad',
+    sortOrder: 3,
+    levels: [
+      { code: '1', name: 'At the airport', sortOrder: 1 },
+      { code: '2', name: 'Hotel check-in', sortOrder: 2 },
+      { code: '3', name: 'Public transport', sortOrder: 3 },
+      { code: '4', name: 'Emergencies', sortOrder: 4 },
+      { code: '5', name: 'Health & pharmacy', sortOrder: 5 },
+      { code: '6', name: 'Work & office', sortOrder: 6 },
+      { code: '7', name: 'Social events', sortOrder: 7 },
+    ],
+  },
 ];
 
 const a1Words = [
@@ -49,93 +84,21 @@ const a1Words = [
     mediaType: MediaType.none,
   },
   {
-    englishText: 'cat',
-    kurdishText: 'پشیلە',
-    phonetic: '/kæt/',
-    partOfSpeech: 'noun',
-    englishExample: 'The cat sits on the mat.',
-    kurdishExample: 'پشیلەکە لەسەر قالیچەکە دانیشتووە.',
-    mediaType: MediaType.none,
-  },
-  {
-    englishText: 'dog',
-    kurdishText: 'سەگ',
-    phonetic: '/dɒɡ/',
-    partOfSpeech: 'noun',
-    englishExample: 'My dog loves to run.',
-    kurdishExample: 'سەگەکەم خۆشی دەوێت بڕوات.',
-    mediaType: MediaType.none,
-  },
-  {
-    englishText: 'eat',
-    kurdishText: 'خواردن',
-    phonetic: '/iːt/',
-    partOfSpeech: 'verb',
-    englishExample: 'I eat breakfast in the morning.',
-    kurdishExample: 'بەیانیان نان دەخۆم.',
-    mediaType: MediaType.none,
-  },
-  {
-    englishText: 'sleep',
-    kurdishText: 'خەوتن',
-    phonetic: '/sliːp/',
-    partOfSpeech: 'verb',
-    englishExample: 'Children need to sleep early.',
-    kurdishExample: 'منداڵان پێویستیانە زوو بخەون.',
-    mediaType: MediaType.none,
-  },
-  {
-    englishText: 'run',
-    kurdishText: 'ڕووتن',
-    phonetic: '/rʌn/',
-    partOfSpeech: 'verb',
-    englishExample: 'He runs every morning.',
-    kurdishExample: 'هەموو بەیانێک ڕادەوات.',
-    mediaType: MediaType.none,
-  },
-  {
-    englishText: 'school',
-    kurdishText: 'قوتابخانە',
-    phonetic: '/skuːl/',
-    partOfSpeech: 'noun',
-    englishExample: 'The school is near my house.',
-    kurdishExample: 'قوتابخانەکە نزیکی خانووەکەمە.',
-    mediaType: MediaType.none,
-  },
-  {
     englishText: 'friend',
     kurdishText: 'هاوڕێ',
     phonetic: '/frend/',
     partOfSpeech: 'noun',
-    englishExample: 'She is my best friend.',
-    kurdishExample: 'ئەو باشترین هاوڕێیەکەمە.',
+    englishExample: 'My friend lives nearby.',
+    kurdishExample: 'هاوڕێکم لە نزیکدا دەژی.',
     mediaType: MediaType.none,
   },
   {
-    englishText: 'happy',
-    kurdishText: 'خۆشحاڵ',
-    phonetic: '/ˈhæpi/',
-    partOfSpeech: 'adjective',
-    englishExample: 'I feel happy today.',
-    kurdishExample: 'ئەمڕۆ خۆشحاڵم.',
-    mediaType: MediaType.none,
-  },
-  {
-    englishText: 'big',
-    kurdishText: 'گەورە',
-    phonetic: '/bɪɡ/',
-    partOfSpeech: 'adjective',
-    englishExample: 'That is a very big tree.',
-    kurdishExample: 'ئەوە دارێکی زۆر گەورەیە.',
-    mediaType: MediaType.none,
-  },
-  {
-    englishText: 'small',
-    kurdishText: 'بچووک',
-    phonetic: '/smɔːl/',
-    partOfSpeech: 'adjective',
-    englishExample: 'She has a small bag.',
-    kurdishExample: 'جانتایەکی بچووکی هەیە.',
+    englishText: 'food',
+    kurdishText: 'خۆراک',
+    phonetic: '/fuːd/',
+    partOfSpeech: 'noun',
+    englishExample: 'The food is delicious.',
+    kurdishExample: 'خۆراکەکە بەتامە.',
     mediaType: MediaType.none,
   },
   {
@@ -143,26 +106,35 @@ const a1Words = [
     kurdishText: 'باش',
     phonetic: '/ɡʊd/',
     partOfSpeech: 'adjective',
-    englishExample: 'This is a good idea.',
-    kurdishExample: 'ئەمە بیرۆکەیەکی باشە.',
+    englishExample: 'That is a good idea.',
+    kurdishExample: 'ئەوە بیرۆکەیەکی باشە.',
     mediaType: MediaType.none,
   },
   {
-    englishText: 'food',
-    kurdishText: 'خواردنی',
-    phonetic: '/fuːd/',
-    partOfSpeech: 'noun',
-    englishExample: 'The food is delicious.',
-    kurdishExample: 'خواردنەکە تامی زۆر باشە.',
+    englishText: 'big',
+    kurdishText: 'گەورە',
+    phonetic: '/bɪɡ/',
+    partOfSpeech: 'adjective',
+    englishExample: 'They have a big garden.',
+    kurdishExample: 'باخچەیەکی گەورەیان هەیە.',
     mediaType: MediaType.none,
   },
   {
-    englishText: 'family',
-    kurdishText: 'خێزان',
-    phonetic: '/ˈfæməli/',
-    partOfSpeech: 'noun',
-    englishExample: 'My family is very important to me.',
-    kurdishExample: 'خێزانەکەم زۆر گرنگە بۆم.',
+    englishText: 'eat',
+    kurdishText: 'خواردن',
+    phonetic: '/iːt/',
+    partOfSpeech: 'verb',
+    englishExample: 'We eat breakfast at eight.',
+    kurdishExample: 'لە کاتژمێr ٨دا نانی بەیانی دەخۆین.',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'go',
+    kurdishText: 'چوون',
+    phonetic: '/ɡoʊ/',
+    partOfSpeech: 'verb',
+    englishExample: 'I go to school every day.',
+    kurdishExample: 'هەموو ڕۆژێک دەچمە قوتابخانە.',
     mediaType: MediaType.none,
   },
   {
@@ -170,8 +142,71 @@ const a1Words = [
     kurdishText: 'ڕۆژ',
     phonetic: '/deɪ/',
     partOfSpeech: 'noun',
-    englishExample: 'It was a beautiful day.',
-    kurdishExample: 'ڕۆژێکی جوانی بوو.',
+    englishExample: 'Have a nice day!',
+    kurdishExample: 'ڕۆژێکی باش!',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'night',
+    kurdishText: 'شەو',
+    phonetic: '/naɪt/',
+    partOfSpeech: 'noun',
+    englishExample: 'Good night, see you tomorrow.',
+    kurdishExample: 'شەوی باش، سبەیین دەبینینەوە.',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'work',
+    kurdishText: 'کار',
+    phonetic: '/wɜːrk/',
+    partOfSpeech: 'noun',
+    englishExample: 'She goes to work at nine.',
+    kurdishExample: 'لە کاتژمێەر ٩دا دەچێتە کار.',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'school',
+    kurdishText: 'قوتابخانە',
+    phonetic: '/skuːl/',
+    partOfSpeech: 'noun',
+    englishExample: 'The school is near the park.',
+    kurdishExample: 'قوتابخانەکە نزیک پارکەکەیە.',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'family',
+    kurdishText: 'خێزان',
+    phonetic: '/ˈfæməli/',
+    partOfSpeech: 'noun',
+    englishExample: 'My family is very kind.',
+    kurdishExample: 'خێزانەکەم زۆر میهرەبانن.',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'happy',
+    kurdishText: 'دڵخۆش',
+    phonetic: '/ˈhæpi/',
+    partOfSpeech: 'adjective',
+    englishExample: 'I am happy to see you.',
+    kurdishExample: 'دڵخۆشم کە دەتبینم.',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'read',
+    kurdishText: 'خوێندنەوە',
+    phonetic: '/riːd/',
+    partOfSpeech: 'verb',
+    englishExample: 'He reads the newspaper.',
+    kurdishExample: 'ڕۆژنامە دەخوێنێتەوە.',
+    mediaType: MediaType.none,
+  },
+  {
+    englishText: 'write',
+    kurdishText: 'نووسین',
+    phonetic: '/raɪt/',
+    partOfSpeech: 'verb',
+    englishExample: 'Please write your name here.',
+    kurdishExample: 'تکایە ناوت لێرە بنووسە.',
     mediaType: MediaType.none,
   },
   {
@@ -180,7 +215,7 @@ const a1Words = [
     phonetic: '/taɪm/',
     partOfSpeech: 'noun',
     englishExample: 'What time is it now?',
-    kurdishExample: 'ئێستا کاتژمێر چەندە؟',
+    kurdishExample: 'ئێستا کاتژمێەر چەندە؟',
     mediaType: MediaType.none,
   },
   {
@@ -197,27 +232,219 @@ const a1Words = [
 async function main() {
   console.log('Seeding database...');
 
-  for (const level of levels) {
-    await prisma.level.upsert({
-      where: { code: level.code },
-      update: {},
-      create: level,
+  for (const section of sections) {
+    const createdSection = await prisma.section.upsert({
+      where: { slug: section.slug },
+      update: {
+        title: section.title,
+        sortOrder: section.sortOrder,
+      },
+      create: {
+        slug: section.slug,
+        title: section.title,
+        sortOrder: section.sortOrder,
+      },
     });
+
+    for (const level of section.levels) {
+      await prisma.level.upsert({
+        where: {
+          sectionId_code: {
+            sectionId: createdSection.id,
+            code: level.code,
+          },
+        },
+        update: {
+          name: level.name,
+          sortOrder: level.sortOrder,
+        },
+        create: {
+          ...level,
+          sectionId: createdSection.id,
+        },
+      });
+    }
   }
 
-  const a1Level = await prisma.level.findUniqueOrThrow({ where: { code: 'A1' } });
+  const cefrSection = await prisma.section.findUniqueOrThrow({ where: { slug: 'cefr-vocabulary' } });
+  const a1Level = await prisma.level.findUniqueOrThrow({
+    where: { sectionId_code: { sectionId: cefrSection.id, code: 'A1' } },
+  });
 
   for (const word of a1Words) {
-    await prisma.word.upsert({
-      where: {
-        id: (await prisma.word.findFirst({ where: { englishText: word.englishText, levelId: a1Level.id } }))?.id ?? 0,
-      },
-      update: word,
-      create: { ...word, levelId: a1Level.id },
+    const existing = await prisma.word.findFirst({
+      where: { englishText: word.englishText, levelId: a1Level.id },
     });
+
+    if (existing) {
+      await prisma.word.update({ where: { id: existing.id }, data: word });
+    } else {
+      await prisma.word.create({ data: { ...word, levelId: a1Level.id } });
+    }
   }
 
-  console.log(`Seeded ${levels.length} levels and ${a1Words.length} A1 words.`);
+  // ── Example exercises for the A1 level ──────────────────────────────────────
+  // A reusable sample clip; replace with your own clip URLs per exercise.
+  const sampleClip =
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
+  const sampleAudio = 'http://192.168.1.139:3000/media/hello.mp3';
+
+  // type + sortOrder control which UI shows and in what order.
+  // Any subset can be present; missing types are simply not shown.
+  const a1Exercises: { type: string; sortOrder: number; data: any }[] = [
+    {
+      type: 'watch',
+      sortOrder: 1,
+      data: {
+        word: 'hello',
+        translation: 'سڵاو',
+        clips: [sampleClip, sampleClip],
+      },
+    },
+    {
+      type: 'listen_word',
+      sortOrder: 2,
+      data: {
+        word: 'hello',
+        translation: 'سڵاو',
+        clips: [sampleAudio],
+      },
+    },
+    {
+      type: 'listen_pick',
+      sortOrder: 3,
+      data: {
+        videoUrl: sampleClip,
+        word: 'hello',
+        prompt: 'What does this mean?',
+        options: ['سڵاو', 'ئاو', 'کتێب', 'خانوو'],
+        answer: 0,
+      },
+    },
+    {
+      type: 'complete_word',
+      sortOrder: 4,
+      data: {
+        videoUrl: sampleClip,
+        word: 'water',
+        given: 'wa',
+        choices: ['ter', 'der', 'len'],
+        answer: 0,
+      },
+    },
+    {
+      type: 'fill_blanks',
+      sortOrder: 5,
+      data: {
+        videoUrl: sampleClip,
+        answer: ['good', 'morning'],
+        choices: ['good', 'morning', 'night', 'bad'],
+      },
+    },
+    {
+      type: 'sentence_blanks',
+      sortOrder: 6,
+      data: {
+        nativePrompt: 'من دڵخۆشم',
+        pattern: ['I', null, 'happy'],
+        answer: ['am'],
+        choices: ['am', 'is', 'are'],
+      },
+    },
+    {
+      type: 'arrange_lines',
+      sortOrder: 7,
+      data: {
+        videoUrl: sampleClip,
+        parts: ['Good', 'morning', 'friend'],
+      },
+    },
+    {
+      type: 'missing_letters',
+      sortOrder: 8,
+      data: {
+        videoUrl: sampleClip,
+        word: 'friend',
+        missing: [1, 4],
+        choices: ['r', 'n', 'a', 'o'],
+      },
+    },
+    {
+      type: 'keyboard_spelling',
+      sortOrder: 9,
+      data: {
+        videoUrl: sampleClip,
+        word: 'book',
+      },
+    },
+    {
+      type: 'listen_understand',
+      sortOrder: 10,
+      data: {
+        videoUrl: sampleClip,
+        prompt: 'What do you hear?',
+        options: ['ئاو', 'سڵاو', 'خۆراک', 'ڕۆژ'],
+        answer: 1,
+      },
+    },
+    {
+      type: 'arrange_sentence',
+      sortOrder: 11,
+      data: {
+        videoUrl: sampleClip,
+        words: ['I', 'drink', 'water', 'every', 'day'],
+      },
+    },
+    {
+      type: 'partial_word',
+      sortOrder: 12,
+      data: {
+        videoUrl: sampleClip,
+        word: 'house',
+        hiddenFrom: 3,
+        options: ['house', 'horse', 'mouse'],
+        answer: 0,
+      },
+    },
+    {
+      type: 'tap_words_order',
+      sortOrder: 13,
+      data: {
+        nativePrompt: 'ڕۆژێکی باش',
+        words: ['Have', 'a', 'nice', 'day'],
+      },
+    },
+    {
+      type: 'chat_simulation',
+      sortOrder: 14,
+      data: {
+        steps: [
+          {
+            message: 'Hi! How are you?',
+            options: ['I am fine, thanks', 'Book table', 'Yellow car'],
+            answer: 0,
+          },
+          {
+            message: 'Great! What is your name?',
+            options: ['Is raining', 'My name is Sara', 'Three apples'],
+            answer: 1,
+          },
+        ],
+      },
+    },
+  ];
+
+  // Reset A1 exercises so re-seeding stays idempotent, then insert the set.
+  await prisma.exercise.deleteMany({ where: { levelId: a1Level.id } });
+  for (const ex of a1Exercises) {
+    await prisma.exercise.create({ data: { ...ex, levelId: a1Level.id } });
+  }
+
+  const levelCount = await prisma.level.count();
+  const sectionCount = await prisma.section.count();
+  console.log(
+    `Seeded ${sectionCount} sections, ${levelCount} levels, ${a1Words.length} A1 words, and ${a1Exercises.length} A1 exercises.`,
+  );
 }
 
 main()

@@ -41,4 +41,13 @@ class AuthState extends _$AuthState {
     await ref.read(apiClientProvider).logout();
     state = const AsyncValue.data(null);
   }
+
+  Future<void> refreshUser() async {
+    final token = await ref.read(apiClientProvider).getToken();
+    if (token == null) {
+      state = const AsyncValue.data(null);
+      return;
+    }
+    state = await AsyncValue.guard(() => ref.read(apiClientProvider).getMe());
+  }
 }

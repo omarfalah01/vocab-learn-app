@@ -34,10 +34,12 @@ export async function register(req: Request, res: Response, next: NextFunction):
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const a1Level = await prisma.level.findFirst({ where: { code: 'A1' } });
+    const firstLevel = await prisma.level.findFirst({
+      orderBy: [{ section: { sortOrder: 'asc' } }, { sortOrder: 'asc' }],
+    });
 
     const user = await prisma.user.create({
-      data: { name, email, passwordHash, currentLevelId: a1Level?.id },
+      data: { name, email, passwordHash, currentLevelId: firstLevel?.id },
       select: { id: true, name: true, email: true, xp: true, streak: true, currentLevelId: true },
     });
 

@@ -48,10 +48,11 @@ class LessonSession extends _$LessonSession {
     }
   }
 
-  LessonResult get result => LessonResult(
-    xpEarned: _xpEarned,
-    wordsLearned: _correct,
-    totalWords: _words.length,
-    accuracy: _words.isEmpty ? 0 : _correct / _words.length,
-  );
+  LessonResult result(int levelId) => LessonResult(
+        levelId: levelId,
+        xpEarned: _xpEarned,
+        wordsLearned: _correct,
+        totalWords: _words.length,
+        accuracy: _words.isEmpty ? 0 : _correct / _words.length,
+      );
 }

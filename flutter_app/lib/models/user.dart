@@ -1,28 +1,54 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+/// The signed-in learner.
+class User {
+  final String id;
+  final String name;
+  final String email;
+  final int xp;
+  final int streak;
+  final int? currentLevelId;
 
-part 'user.freezed.dart';
-part 'user.g.dart';
+  const User({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.xp,
+    required this.streak,
+    this.currentLevelId,
+  });
 
-@freezed
-class User with _$User {
-  const factory User({
-    required int id,
-    required String name,
-    required String email,
-    required int xp,
-    required int streak,
-    int? currentLevelId,
-  }) = _User;
+  factory User.fromJson(Map<String, dynamic> json) => User(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        email: json['email'] as String,
+        xp: (json['xp'] as num?)?.toInt() ?? 0,
+        streak: (json['streak'] as num?)?.toInt() ?? 0,
+        currentLevelId: (json['currentLevelId'] as num?)?.toInt(),
+      );
 
-  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is User &&
+          other.id == id &&
+          other.name == name &&
+          other.email == email &&
+          other.xp == xp &&
+          other.streak == streak &&
+          other.currentLevelId == currentLevelId;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, email, xp, streak, currentLevelId);
 }
 
-@freezed
-class AuthResponse with _$AuthResponse {
-  const factory AuthResponse({
-    required String token,
-    required User user,
-  }) = _AuthResponse;
+class AuthResponse {
+  final String token;
+  final User user;
 
-  factory AuthResponse.fromJson(Map<String, dynamic> json) => _$AuthResponseFromJson(json);
+  const AuthResponse({required this.token, required this.user});
+
+  factory AuthResponse.fromJson(Map<String, dynamic> json) => AuthResponse(
+        token: json['token'] as String,
+        user: User.fromJson(Map<String, dynamic>.from(json['user'] as Map)),
+      );
 }

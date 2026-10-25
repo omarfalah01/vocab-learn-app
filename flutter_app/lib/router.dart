@@ -14,10 +14,9 @@ import 'screens/review/review_screen.dart';
 import 'screens/review/review_session_screen.dart';
 import 'screens/review/puzzles/review_puzzle_type.dart';
 import 'screens/profile/profile_screen.dart';
-import 'screens/admin/admin_data_screen.dart';
 import 'models/progress.dart';
 import 'theme/app_theme.dart';
-import 'widgets/app_light_background.dart';
+import 'widgets/pattern_background.dart';
 import 'widgets/app_page_app_bar.dart';
 import 'router/page_transitions.dart';
 
@@ -55,11 +54,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/login',
-        builder: (_, __) => const AuthScreen(mode: AuthMode.login),
+        pageBuilder: (context, state) => fadePage(
+          key: state.pageKey,
+          child: const AuthScreen(mode: AuthMode.login),
+        ),
       ),
       GoRoute(
         path: '/register',
-        builder: (_, __) => const AuthScreen(mode: AuthMode.register),
+        pageBuilder: (context, state) => fadePage(
+          key: state.pageKey,
+          child: const AuthScreen(mode: AuthMode.register),
+        ),
       ),
       GoRoute(
         path: '/lesson/complete',
@@ -95,10 +100,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           key: state.pageKey,
           child: MatchScreen(levelId: int.parse(state.pathParameters['levelId']!)),
         ),
-      ),
-      GoRoute(
-        path: '/admin/data',
-        builder: (_, __) => const AdminDataScreen(),
       ),
       GoRoute(
         path: '/review/play/:type',
@@ -154,28 +155,14 @@ class _AppShellState extends ConsumerState<_AppShell> {
   @override
   Widget build(BuildContext context) {
     final index = widget.navigationShell.currentIndex;
-    final user = ref.watch(authStateProvider).valueOrNull;
-    final isLight = !context.isDarkMode;
 
+    // The shell deliberately watches nothing from auth — AppPageAppBar reads
+    // streak/XP on its own, so progress updates never rebuild the tab body.
     return Scaffold(
       backgroundColor: context.tabScaffoldColor,
-      appBar: AppPageAppBar(
-        title: _titles[index],
-        streak: user?.streak,
-        xp: user?.xp,
-      ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (isLight) const Positioned.fill(child: AppLightBackground()),
-          Theme(
-            data: Theme.of(context).copyWith(
-              canvasColor: Colors.transparent,
-              scaffoldBackgroundColor: Colors.transparent,
-            ),
-            child: widget.navigationShell,
-          ),
-        ],
+      appBar: AppPageAppBar(title: _titles[index]),
+      body: PatternBackground(
+        child: widget.navigationShell,
       ),
       bottomNavigationBar: _BottomNav(
         selectedIndex: index,
@@ -260,14 +247,15 @@ class _NavItem extends StatelessWidget {
                 color: active ? colors.primaryLight.withValues(alpha: 0.85) : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
-              child: ColorFiltered(
-                colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                child: Image.asset(
-                  iconAsset,
-                  width: 22,
-                  height: 22,
-                  fit: BoxFit.contain,
-                ),
+              child: Image.asset(
+                iconAsset,
+                width: 22,
+                height: 22,
+                fit: BoxFit.contain,
+                color: color,
+                colorBlendMode: BlendMode.srcIn,
+                cacheWidth:
+                    (22 * MediaQuery.devicePixelRatioOf(context)).round(),
               ),
             ),
             const SizedBox(height: 2),

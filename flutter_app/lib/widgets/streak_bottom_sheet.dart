@@ -88,7 +88,7 @@ class _StreakBottomSheet extends StatelessWidget {
                     ),
               ),
               const SizedBox(width: 8),
-              Image.asset(kStreakAsset, width: 52, height: 52),
+              const _StreakImage(size: 52),
             ],
           ),
           const SizedBox(height: 24),
@@ -110,7 +110,7 @@ class _StreakBottomSheet extends StatelessWidget {
                     ),
               ),
               const SizedBox(width: 6),
-              Image.asset(kStreakAsset, width: 28, height: 28),
+              const _StreakImage(size: 28),
             ],
           ),
           const SizedBox(height: 28),
@@ -128,10 +128,7 @@ class _StreakBottomSheet extends StatelessWidget {
                         ),
                   ),
                   const SizedBox(height: 8),
-                  Opacity(
-                    opacity: active ? 1 : 0.35,
-                    child: Image.asset(kStreakAsset, width: 22, height: 22),
-                  ),
+                  _StreakImage(size: 22, dimmed: !active),
                 ],
               );
             }),
@@ -146,6 +143,28 @@ class _StreakBottomSheet extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Streak flame decoded at display size; dimming is baked into the image
+/// tint instead of an Opacity layer.
+class _StreakImage extends StatelessWidget {
+  final double size;
+  final bool dimmed;
+
+  const _StreakImage({required this.size, this.dimmed = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return Image.asset(
+      kStreakAsset,
+      width: size,
+      height: size,
+      cacheWidth: (size * dpr).round(),
+      color: dimmed ? Colors.white.withValues(alpha: 0.35) : null,
+      colorBlendMode: dimmed ? BlendMode.modulate : null,
     );
   }
 }

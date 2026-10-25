@@ -28,18 +28,17 @@ class ReviewScreen extends ConsumerWidget {
     final meaningAsync = ref.watch(meaningDueReviewsProvider);
     final colors = context.appColors;
 
-    if (dueAsync.isLoading || meaningAsync.isLoading) {
+    // Spin only on the very first load. A background refresh (after a lesson or
+    // a practice session) keeps painting the last known counts, so returning to
+    // this tab never flashes an empty screen.
+    final general = dueAsync.valueOrNull;
+    final meaning = meaningAsync.valueOrNull;
+    if (general == null || meaning == null) {
+      if (dueAsync.hasError) return Center(child: Text('${dueAsync.error}'));
+      if (meaningAsync.hasError) return Center(child: Text('${meaningAsync.error}'));
       return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
-    if (dueAsync.hasError) {
-      return Center(child: Text('${dueAsync.error}'));
-    }
-    if (meaningAsync.hasError) {
-      return Center(child: Text('${meaningAsync.error}'));
-    }
 
-    final general = dueAsync.value ?? [];
-    final meaning = meaningAsync.value ?? [];
     final anyWords = general.isNotEmpty || meaning.isNotEmpty;
 
     return ColoredBox(
@@ -310,6 +309,9 @@ class _PuzzleCardArt extends StatelessWidget {
                 fit: BoxFit.contain,
                 alignment: type.artAlignment,
                 filterQuality: FilterQuality.medium,
+                cacheHeight: ((cardHeight + _topBleed) *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .round(),
               ),
             ),
           ),

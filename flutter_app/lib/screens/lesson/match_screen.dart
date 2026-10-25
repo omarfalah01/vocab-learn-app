@@ -134,8 +134,6 @@ class _MatchScreenState extends ConsumerState<MatchScreen> {
                                   ..._roundWords.asMap().entries.map((e) {
                                     final i = e.key;
                                     final word = e.value;
-                                    final kIndex = _shuffledKurdish.indexOf(i);
-                                    final kurdishWord = _roundWords[_shuffledKurdish[kIndex]];
                                     final isMatched = _matched.contains(i);
                                     final isSelected = _selectedEnglish == i;
 
@@ -223,10 +221,10 @@ class _PairTile extends StatelessWidget {
 
     if (isMatched) {
       bg = AppColors.primaryLight;
-      border = AppColors.primary.withOpacity(0.4);
+      border = AppColors.primary.withValues(alpha: 0.4);
       textColor = AppColors.primary;
     } else if (isSelected) {
-      bg = AppColors.primaryLight.withOpacity(0.6);
+      bg = AppColors.primaryLight.withValues(alpha: 0.6);
       border = AppColors.primary;
       textColor = AppColors.primary;
     } else {

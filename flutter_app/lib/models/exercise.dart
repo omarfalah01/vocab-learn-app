@@ -10,7 +10,6 @@ enum ExerciseType {
   completeWord,
   fillBlanks,
   sentenceBlanks,
-  arrangeLines,
   missingLetters,
   keyboardSpelling,
   listenUnderstand,
@@ -48,16 +47,18 @@ enum ExerciseType {
         return ExerciseType.fillBlanks;
       case 'sentence_blanks':
         return ExerciseType.sentenceBlanks;
+      // arrange_lines was a duplicate of arrange_sentence (same behavior, only
+      // the label differed) and was merged into it. Old rows saved with this
+      // type still parse and play correctly through the same widget.
       case 'arrange_lines':
-        return ExerciseType.arrangeLines;
+      case 'arrange_sentence':
+        return ExerciseType.arrangeSentence;
       case 'missing_letters':
         return ExerciseType.missingLetters;
       case 'keyboard_spelling':
         return ExerciseType.keyboardSpelling;
       case 'listen_understand':
         return ExerciseType.listenUnderstand;
-      case 'arrange_sentence':
-        return ExerciseType.arrangeSentence;
       case 'partial_word':
         return ExerciseType.partialWord;
       case 'tap_words_order':

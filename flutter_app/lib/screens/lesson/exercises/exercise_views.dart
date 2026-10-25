@@ -107,7 +107,7 @@ Widget? buildExerciseView(
       if (answer.isEmpty || choices.length < answer.length) return null;
       return BlanksExercise(
         videoUrl: asString(d['videoUrl']),
-        nativePrompt: asString(d['nativePrompt']),
+        prompt: 'Fill in the blanks',
         slots: List.generate(answer.length, (_) => Slot.blank()),
         answer: answer,
         pool: choices,
@@ -126,7 +126,6 @@ Widget? buildExerciseView(
           .toList();
       return BlanksExercise(
         videoUrl: asString(d['videoUrl']),
-        nativePrompt: asString(d['nativePrompt']),
         slots: slots,
         answer: answer,
         pool: choices,
@@ -135,27 +134,14 @@ Widget? buildExerciseView(
         onDone: onDone,
       );
 
-    case ExerciseType.arrangeLines:
-      final parts = asStringList(d['parts']);
-      if (parts.length < 2) return null;
-      return BlanksExercise(
-        videoUrl: asString(d['videoUrl']),
-        nativePrompt: asString(d['nativePrompt']),
-        prompt: 'Arrange the parts in order',
-        slots: List.generate(parts.length, (_) => Slot.blank()),
-        answer: parts,
-        pool: List.of(parts),
-        style: BlankStyle.box,
-        onChecked: onChecked,
-        onDone: onDone,
-      );
-
     case ExerciseType.arrangeSentence:
-      final words = asStringList(d['words']);
+      // 'words' is the current key; 'parts' is read as a fallback for rows
+      // saved under the old, now-merged arrange_lines type.
+      final rawWords = asStringList(d['words']);
+      final words = rawWords.isNotEmpty ? rawWords : asStringList(d['parts']);
       if (words.length < 2) return null;
       return BlanksExercise(
         videoUrl: asString(d['videoUrl']),
-        nativePrompt: asString(d['nativePrompt']),
         prompt: 'Put the words in order',
         slots: List.generate(words.length, (_) => Slot.blank()),
         answer: words,
@@ -170,7 +156,6 @@ Widget? buildExerciseView(
       if (words.length < 2) return null;
       return BlanksExercise(
         videoUrl: asString(d['videoUrl']),
-        nativePrompt: asString(d['nativePrompt']),
         prompt: 'Tap the words in order',
         slots: List.generate(words.length, (_) => Slot.blank()),
         answer: words,
@@ -576,7 +561,6 @@ class Slot {
 
 class BlanksExercise extends StatefulWidget {
   final String? videoUrl;
-  final String? nativePrompt;
   final String? prompt;
   final List<Slot> slots;
   final List<String> answer; // expected tokens for the blanks, in order
@@ -588,7 +572,6 @@ class BlanksExercise extends StatefulWidget {
   const BlanksExercise({
     super.key,
     this.videoUrl,
-    this.nativePrompt,
     this.prompt,
     required this.slots,
     required this.answer,
@@ -671,13 +654,6 @@ class _BlanksExerciseState extends State<BlanksExercise> {
           if (widget.videoUrl != null) ...[
             ExerciseVideo(url: widget.videoUrl),
             const SizedBox(height: 20),
-          ],
-          if (widget.nativePrompt != null) ...[
-            KurdishText(
-              kurdishText: widget.nativePrompt!,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 16),
           ],
           if (widget.prompt != null) ExercisePrompt(widget.prompt!),
           _buildSlots(context),
@@ -817,19 +793,17 @@ class _KeyboardSpellingExerciseState extends State<KeyboardSpellingExercise> {
   bool get _full => _typed.length >= widget.word.length;
   bool get _correct => _typed.join().toLowerCase() == widget.word.toLowerCase();
 
-  Map<String, int> get _usedLetterCounts {
-    final counts = <String, int>{};
+  Map<String, int> get _highlightRemaining {
+    // Compute used counts once — previously this was a getter re-evaluated
+    // for every needed letter, making this O(n^2) per keystroke.
+    final used = <String, int>{};
     for (final ch in _typed) {
       final lower = ch.toLowerCase();
-      counts[lower] = (counts[lower] ?? 0) + 1;
+      used[lower] = (used[lower] ?? 0) + 1;
     }
-    return counts;
-  }
-
-  Map<String, int> get _highlightRemaining {
     final remaining = <String, int>{};
     for (final entry in _neededLetterCounts.entries) {
-      final left = entry.value - (_usedLetterCounts[entry.key] ?? 0);
+      final left = entry.value - (used[entry.key] ?? 0);
       if (left > 0) remaining[entry.key] = left;
     }
     return remaining;
@@ -1252,26 +1226,30 @@ class _ChatTypingIndicatorState extends State<_ChatTypingIndicator>
           ),
           border: Border.all(color: colors.border),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: List.generate(3, (i) {
-            return AnimatedBuilder(
-              animation: _controller,
-              builder: (_, __) {
-                final t = (_controller.value + i * 0.2) % 1.0;
-                final scale = 0.65 + (t < 0.5 ? t : 1 - t) * 0.7;
-                return Container(
-                  margin: EdgeInsets.only(left: i == 0 ? 0 : 5),
-                  width: 7 * scale,
-                  height: 7 * scale,
-                  decoration: BoxDecoration(
-                    color: colors.textHint,
-                    shape: BoxShape.circle,
-                  ),
-                );
-              },
-            );
-          }),
+        // One builder inside a RepaintBoundary: the pulsing dots repaint in
+        // their own small layer instead of invalidating the chat bubble list.
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (_, __) {
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(3, (i) {
+                  final t = (_controller.value + i * 0.2) % 1.0;
+                  final scale = 0.65 + (t < 0.5 ? t : 1 - t) * 0.7;
+                  return Container(
+                    margin: EdgeInsets.only(left: i == 0 ? 0 : 5),
+                    width: 7 * scale,
+                    height: 7 * scale,
+                    decoration: BoxDecoration(
+                      color: colors.textHint,
+                      shape: BoxShape.circle,
+                    ),
+                  );
+                }),
+              );
+            },
+          ),
         ),
       ),
     );

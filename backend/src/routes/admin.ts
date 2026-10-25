@@ -8,14 +8,20 @@ import {
   deleteExercise,
 } from '../controllers/adminController';
 import { requireAuth } from '../middleware/auth';
+import { requireAdmin } from '../middleware/requireAdmin';
 
 const router = Router();
 
-router.post('/sections', requireAuth, createSection);
-router.post('/levels', requireAuth, createLevel);
-router.post('/words', requireAuth, createWord);
-router.post('/exercises', requireAuth, createExercise);
-router.put('/exercises/:id', requireAuth, updateExercise);
-router.delete('/exercises/:id', requireAuth, deleteExercise);
+// Every route below is admin-only: requireAuth proves who you are,
+// requireAdmin proves you are allowed in. Applied router-wide so a new route
+// added later cannot accidentally ship unguarded.
+router.use(requireAuth, requireAdmin);
+
+router.post('/sections', createSection);
+router.post('/levels', createLevel);
+router.post('/words', createWord);
+router.post('/exercises', createExercise);
+router.put('/exercises/:id', updateExercise);
+router.delete('/exercises/:id', deleteExercise);
 
 export default router;

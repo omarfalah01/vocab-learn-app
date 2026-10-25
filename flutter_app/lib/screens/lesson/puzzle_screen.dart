@@ -24,17 +24,16 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
   Word? _current;
   bool _answered = false;
   bool _correct = false;
-  int _score = 0;
 
+  // No setState here: also called during build for the first word, where
+  // scheduling another frame would be wasted work.
   void _initWord(Word word) {
-    setState(() {
-      _placed.clear();
-      _answered = false;
-      _correct = false;
-      _current = word;
-      final letters = word.englishText.toUpperCase().split('');
-      _shuffled = List.from(letters)..shuffle(Random());
-    });
+    _placed.clear();
+    _answered = false;
+    _correct = false;
+    _current = word;
+    final letters = word.englishText.toUpperCase().split('');
+    _shuffled = List.from(letters)..shuffle(Random());
   }
 
   void _placeLetter(String letter, int index) {
@@ -59,7 +58,6 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
     setState(() {
       _answered = true;
       _correct = isCorrect;
-      if (isCorrect) _score++;
     });
   }
 
@@ -69,7 +67,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
       return;
     }
     _wordIndex++;
-    _initWord(words[_wordIndex]);
+    setState(() => _initWord(words[_wordIndex]));
   }
 
   @override

@@ -3,48 +3,64 @@ import { endpoints } from '../lib/api';
 import type { Exercise } from '../lib/api';
 import { deleteMedia, uploadMedia, UploadError } from '../lib/storage';
 import { useStore } from '../lib/store';
+import { useNav } from '../lib/nav';
 import { SectionLevelPicker } from '../components/SectionLevelPicker';
-import {
-  EXERCISE_TYPES,
-  buildData,
-  emptyValues,
-  findType,
-} from '../lib/exerciseTypes';
+import { ExerciseTypePicker } from '../components/ExerciseTypePicker';
+import { EXERCISE_TYPES, buildData, emptyValues, findType } from '../lib/exerciseTypes';
 import type { ChatStep, ExerciseTypeSpec, FieldSpec } from '../lib/exerciseTypes';
 import {
+  Alert,
+  Card,
+  EmptyState,
   Field,
   FileField,
   ListField,
   MediaListField,
   NumberField,
+  PageHead,
   Spinner,
+  StepTitle,
   TextField,
   useToast,
 } from '../components/ui';
+import { Icon } from '../components/icons';
 
 const ACCEPT: Record<'video' | 'audio', string> = { video: 'video/*', audio: 'audio/*' };
 
 export default function ExerciseBuilder() {
   const { sections, levels, refresh } = useStore();
+  const { params, go } = useNav();
   const toast = useToast();
 
-  const [levelId, setLevelId] = useState<number>(levels[0]?.id ?? 0);
+  // Opened from a level shortcut? Land straight on that level's sequence.
+  const [levelId, setLevelId] = useState<number>(params.levelId ?? levels[0]?.id ?? 0);
   const [spec, setSpec] = useState<ExerciseTypeSpec>(EXERCISE_TYPES[0]);
   const [values, setValues] = useState<Record<string, unknown>>(() => emptyValues(EXERCISE_TYPES[0]));
   const [wordId, setWordId] = useState<number | ''>('');
   const [sortOrder, setSortOrder] = useState(1);
+  const [orderTouched, setOrderTouched] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loadingLevel, setLoadingLevel] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [showJson, setShowJson] = useState(false);
 
   // 'fieldKey' while a `media` field uploads, or 'fieldKey:index' for one row
   // of a `mediaList` field. Only one upload runs at a time across the form.
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
 
   const { data, errors } = useMemo(() => buildData(spec, values), [spec, values]);
+
+  const ordered = useMemo(
+    () => [...exercises].sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id),
+    [exercises]
+  );
+
+  const level = levels.find((l) => l.id === levelId);
 
   async function uploadInto(
     slot: string,
@@ -74,6 +90,7 @@ export default function ExerciseBuilder() {
       const e = await endpoints.levelExercises(id);
       setExercises(e);
       setSortOrder(e.length ? Math.max(...e.map((x) => x.sortOrder)) + 1 : 1);
+      setOrderTouched(false);
     } catch {
       setExercises([]);
     } finally {
@@ -100,21 +117,22 @@ export default function ExerciseBuilder() {
     setWordId('');
     setEditingId(null);
     setError(null);
+    setSortOrder(exercises.length ? Math.max(...exercises.map((x) => x.sortOrder)) + 1 : 1);
+    setOrderTouched(false);
   }
 
   /** Load an existing exercise back into the form so it can be edited in place. */
   function editExercise(ex: Exercise) {
     const target = findType(ex.type);
     if (!target) {
-      toast(`"${ex.type}" has no builder in this dashboard — edit it via the API.`, 'error');
+      toast(`“${ex.type}” has no builder in this dashboard — edit it via the API.`, 'error');
       return;
     }
     const next = emptyValues(target);
     for (const field of target.fields) {
       // A row saved under the old, now-merged arrange_lines type stored its
       // words under 'parts' — fall back to that if the current key is empty.
-      const stored =
-        ex.data[field.key] ?? (field.key === 'words' ? ex.data['parts'] : undefined);
+      const stored = ex.data[field.key] ?? (field.key === 'words' ? ex.data['parts'] : undefined);
       if (stored === undefined) continue;
       next[field.key] = hydrate(field, stored);
     }
@@ -122,6 +140,7 @@ export default function ExerciseBuilder() {
     setValues(next);
     setWordId(ex.wordId ?? '');
     setSortOrder(ex.sortOrder);
+    setOrderTouched(true);
     setEditingId(ex.id);
     setError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -149,10 +168,10 @@ export default function ExerciseBuilder() {
           sortOrder: payload.sortOrder,
           data: payload.data,
         });
-        toast(`Exercise #${editingId} updated`, 'success');
+        toast(`Step #${editingId} updated`, 'success');
       } else {
         await endpoints.createExercise(payload);
-        toast(`${spec.label} exercise added`, 'success');
+        toast(`${spec.label} added to the lesson`, 'success');
       }
       resetForm();
       await Promise.all([loadLevel(levelId), refresh()]);
@@ -163,11 +182,42 @@ export default function ExerciseBuilder() {
     }
   }
 
+  /**
+   * Move one step up or down the lesson. The whole level is renumbered from the
+   * new arrangement, so orders stay 1..n even if they were sparse or duplicated
+   * before — only the rows whose number actually changed get written.
+   */
+  async function move(ex: Exercise, direction: -1 | 1) {
+    const from = ordered.findIndex((x) => x.id === ex.id);
+    const to = from + direction;
+    if (from < 0 || to < 0 || to >= ordered.length) return;
+
+    const next = [...ordered];
+    [next[from], next[to]] = [next[to], next[from]];
+
+    setReordering(true);
+    try {
+      await Promise.all(
+        next
+          .map((item, index) => ({ item, order: index + 1 }))
+          .filter(({ item, order }) => item.sortOrder !== order)
+          .map(({ item, order }) => endpoints.updateExercise(item.id, { sortOrder: order }))
+      );
+      await loadLevel(levelId);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Could not reorder', 'error');
+    } finally {
+      setReordering(false);
+    }
+  }
+
   async function remove(ex: Exercise) {
-    if (!confirm(`Delete exercise #${ex.id} (${ex.type})? This cannot be undone.`)) return;
+    const meta = findType(ex.type);
+    if (!confirm(`Delete step ${ex.sortOrder} (${meta?.label ?? ex.type})? This cannot be undone.`))
+      return;
     try {
       await endpoints.deleteExercise(ex.id);
-      toast(`Exercise #${ex.id} deleted`, 'success');
+      toast('Step deleted', 'success');
       if (editingId === ex.id) resetForm();
       await loadLevel(levelId);
     } catch (err) {
@@ -178,82 +228,81 @@ export default function ExerciseBuilder() {
   if (!levels.length) {
     return (
       <>
-        <div className="page-head">
-          <h1 className="page-title">Exercise builder</h1>
-        </div>
-        <div className="card">
-          <div className="empty">Create a section and a level first.</div>
-        </div>
+        <PageHead title="Exercise builder" />
+        <Card>
+          <EmptyState
+            icon="levels"
+            title="No levels to build for"
+            actions={
+              <>
+                <button className="btn btn-sm" onClick={() => go('section')}>
+                  Create a section
+                </button>
+                <button className="btn btn-primary btn-sm" onClick={() => go('level')}>
+                  Create a level
+                </button>
+              </>
+            }
+          >
+            Exercises belong to a level, so a section and a level come first.
+          </EmptyState>
+        </Card>
       </>
     );
   }
 
   return (
     <>
-      <div className="page-head">
-        <h1 className="page-title">Exercise builder</h1>
-        <p className="page-sub">
-          Build the ordered lesson steps for a level. The form adapts to the exercise type and shows
-          the exact JSON the app will receive.
-        </p>
-      </div>
+      <PageHead
+        title="Exercise builder"
+        sub="Build the ordered lesson steps for a level. The form adapts to the exercise type you pick and validates as you type."
+      />
 
-      <div className="card">
-        <div className="card-head">
-          <div>
-            <h2 className="card-title">1 · Choose a level</h2>
-            <p className="card-sub">Exercises are played in sort-order within their level.</p>
-          </div>
+      <Card
+        title={<StepTitle step={1}>Choose a level</StepTitle>}
+        sub={
+          loadingLevel
+            ? 'Loading this level…'
+            : `${ordered.length} step${ordered.length === 1 ? '' : 's'} in ${
+                level ? `${level.code} — ${level.name}` : 'this level'
+              }.`
+        }
+      >
+        <div className="grid-2">
+          <SectionLevelPicker sections={sections} levelId={levelId} onChange={setLevelId} />
         </div>
-        <SectionLevelPicker sections={sections} levelId={levelId} onChange={setLevelId} />
-      </div>
+      </Card>
 
-      <div className="card">
-        <div className="card-head">
-          <div>
-            <h2 className="card-title">2 · Pick an exercise type</h2>
-            <p className="card-sub">{EXERCISE_TYPES.length} types supported by the app.</p>
-          </div>
-        </div>
-        <div className="type-grid">
-          {EXERCISE_TYPES.map((t) => (
-            <button
-              key={t.type}
-              type="button"
-              className={`type-card ${t.type === spec.type ? 'active' : ''}`}
-              onClick={() => pickType(t)}
-            >
-              <div className="type-card-title">{t.label}</div>
-              <div className="type-card-desc">{t.description}</div>
-            </button>
-          ))}
-        </div>
-      </div>
+      <Card
+        title={<StepTitle step={2}>Pick an exercise type</StepTitle>}
+        sub="What the learner does in this step — tap to browse or search every type."
+      >
+        <ExerciseTypePicker value={spec} onChange={pickType} />
+      </Card>
 
-      <div className="grid-2">
-        <form className="card" style={{ marginTop: 18 }} onSubmit={submit}>
+      <div className="split" style={{ marginTop: 16 }}>
+        <form className="card" onSubmit={submit}>
           <div className="card-head">
             <div>
               <h2 className="card-title">
-                3 · {editingId ? `Edit exercise #${editingId}` : 'Fill in the content'}
+                <StepTitle step={3}>
+                  {editingId ? `Edit step ${sortOrder}` : 'Fill in the content'}
+                </StepTitle>
               </h2>
               <p className="card-sub">
-                <span className="mono">{spec.type}</span> — {spec.description}
+                {editingId
+                  ? 'Editing an existing step — saving overwrites it.'
+                  : `Adds a new ${spec.label.toLowerCase()} step to the lesson.`}
               </p>
             </div>
+            {editingId ? (
+              <div className="card-actions">
+                <span className="pill pill-accent">Editing #{editingId}</span>
+              </div>
+            ) : null}
           </div>
 
-          {error ? <div className="alert alert-error">{error}</div> : null}
-
-          <NumberField
-            label="Sort order"
-            value={sortOrder}
-            onChange={setSortOrder}
-            min={0}
-            hint="Position of this step within the lesson."
-          />
-
-          <div className="divider" />
+          {error ? <Alert kind="error">{error}</Alert> : null}
 
           {spec.fields.map((field) => (
             <FieldInput
@@ -266,113 +315,150 @@ export default function ExerciseBuilder() {
             />
           ))}
 
+          <div className="divider" />
+
+          {orderTouched ? (
+            <NumberField
+              label="Position in the lesson"
+              value={sortOrder}
+              onChange={setSortOrder}
+              min={0}
+              hint="Steps play in ascending order."
+            />
+          ) : (
+            <div className="field-hint" style={{ marginBottom: 14 }}>
+              Goes last in the lesson (step <span className="mono">{sortOrder}</span>).{' '}
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setOrderTouched(true)}
+              >
+                Change
+              </button>
+            </div>
+          )}
+
           {errors.length ? (
-            <div className="alert alert-error">
+            <Alert kind="error">
               Fix these before saving:
               <ul>
                 {errors.map((msg, i) => (
                   <li key={i}>{msg}</li>
                 ))}
               </ul>
-            </div>
+            </Alert>
           ) : null}
 
+          <details open={showJson} onToggle={(e) => setShowJson(e.currentTarget.open)}>
+            <summary
+              className="btn btn-ghost btn-sm"
+              style={{ display: 'inline-flex', cursor: 'pointer', listStyle: 'none' }}
+            >
+              <Icon name="code" size={14} />
+              {showJson ? 'Hide' : 'Show'} the JSON this saves
+            </summary>
+            <pre className="json-preview" style={{ marginTop: 10 }}>
+              {JSON.stringify(data, null, 2)}
+            </pre>
+          </details>
+
           <div className="form-actions">
-            <button className="btn btn-primary" disabled={busy || uploadingKey !== null || errors.length > 0}>
-              {busy ? <Spinner /> : null}
-              {busy ? 'Saving…' : editingId ? 'Save changes' : 'Add exercise'}
+            <button
+              className="btn btn-primary"
+              disabled={busy || uploadingKey !== null || errors.length > 0}
+            >
+              {busy ? <Spinner /> : <Icon name={editingId ? 'check' : 'plus'} size={15} />}
+              {busy ? 'Saving…' : editingId ? 'Save changes' : 'Add to lesson'}
             </button>
             <button type="button" className="btn btn-ghost" onClick={resetForm}>
-              {editingId ? 'Cancel edit' : 'Clear'}
+              {editingId ? 'Cancel edit' : 'Clear form'}
             </button>
           </div>
         </form>
 
-        <div className="card" style={{ marginTop: 18 }}>
-          <div className="card-head">
-            <div>
-              <h2 className="card-title">JSON preview</h2>
-              <p className="card-sub">Exactly what gets stored in the exercise `data` column.</p>
+        <Card
+          className="sticky-side"
+          title="Lesson sequence"
+          sub={
+            loadingLevel
+              ? 'Loading…'
+              : `${ordered.length} step${ordered.length === 1 ? '' : 's'}, in play order.`
+          }
+          actions={
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon btn-sm"
+              onClick={() => void loadLevel(levelId)}
+              disabled={loadingLevel}
+              title="Refresh"
+              aria-label="Refresh sequence"
+            >
+              <Icon name="refresh" size={14} />
+            </button>
+          }
+        >
+          {ordered.length ? (
+            <div className="seq-list">
+              {ordered.map((ex, index) => {
+                const meta = findType(ex.type);
+                return (
+                  <div
+                    className={`seq-item ${editingId === ex.id ? 'editing' : ''}`}
+                    key={ex.id}
+                  >
+                    <div className="seq-move">
+                      <button
+                        type="button"
+                        onClick={() => void move(ex, -1)}
+                        disabled={index === 0 || reordering}
+                        title="Move up"
+                        aria-label="Move up"
+                      >
+                        <Icon name="chevronUp" size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void move(ex, 1)}
+                        disabled={index === ordered.length - 1 || reordering}
+                        title="Move down"
+                        aria-label="Move down"
+                      >
+                        <Icon name="chevronDown" size={11} />
+                      </button>
+                    </div>
+                    <span className="seq-order">{index + 1}</span>
+                    <div className="grow">
+                      <div className="seq-title">{meta?.label ?? ex.type}</div>
+                      <div className="seq-summary truncate">{summarize(ex.data)}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-icon btn-sm"
+                      onClick={() => editExercise(ex)}
+                      title="Edit this step"
+                      aria-label="Edit step"
+                    >
+                      <Icon name="edit" size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-icon btn-sm"
+                      onClick={() => void remove(ex)}
+                      title="Delete this step"
+                      aria-label="Delete step"
+                    >
+                      <Icon name="trash" size={14} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
-          </div>
-          <pre className="json-preview">{JSON.stringify(data, null, 2)}</pre>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-head">
-          <div>
-            <h2 className="card-title">Lesson sequence</h2>
-            <p className="card-sub">
-              {loadingLevel
-                ? 'Loading…'
-                : `${exercises.length} step${exercises.length === 1 ? '' : 's'} in this level.`}
-            </p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => void loadLevel(levelId)}
-            disabled={loadingLevel}
-          >
-            ↻ Refresh
-          </button>
-        </div>
-
-        {exercises.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Order</th>
-                  <th>Type</th>
-                  <th>Summary</th>
-                  <th style={{ width: 1 }} />
-                </tr>
-              </thead>
-              <tbody>
-                {[...exercises]
-                  .sort((a, b) => a.sortOrder - b.sortOrder)
-                  .map((ex) => {
-                    const meta = findType(ex.type);
-                    return (
-                      <tr key={ex.id}>
-                        <td className="mono">{ex.sortOrder}</td>
-                        <td>
-                          <span className="pill pill-accent">{meta?.label ?? ex.type}</span>
-                        </td>
-                        <td className="mono" style={{ color: 'var(--text-muted)' }}>
-                          {summarize(ex.data)}
-                        </td>
-                        <td>
-                          <div className="row">
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              onClick={() => editExercise(ex)}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => void remove(ex)}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="empty">
-            {loadingLevel ? 'Loading…' : 'No exercises in this level yet — add the first step above.'}
-          </div>
-        )}
+          ) : (
+            <EmptyState icon="exercises" title={loadingLevel ? 'Loading…' : 'Empty lesson'}>
+              {loadingLevel ? null : 'Fill in the form and the first step lands here.'}
+            </EmptyState>
+          )}
+        </Card>
       </div>
     </>
   );
@@ -533,14 +619,14 @@ function ChatStepsField({ label, steps, onChange }: ChatStepsFieldProps) {
       {steps.map((step, i) => (
         <div className="step-card" key={i}>
           <div className="step-head">
-            <span className="step-num">Step {i + 1}</span>
+            <span className="step-num">Message {i + 1}</span>
             <button
               type="button"
               className="btn btn-danger btn-sm"
               onClick={() => onChange(steps.filter((_, j) => j !== i))}
               disabled={steps.length <= 1}
             >
-              Remove
+              <Icon name="trash" size={13} /> Remove
             </button>
           </div>
 
@@ -580,20 +666,20 @@ function ChatStepsField({ label, steps, onChange }: ChatStepsFieldProps) {
         style={{ marginTop: 10 }}
         onClick={() => onChange([...steps, { message: '', options: ['', ''], answer: 0 }])}
       >
-        + Add step
+        <Icon name="plus" size={14} /> Add message
       </button>
     </Field>
   );
 }
 
-/** One-line gist of an exercise payload for the sequence table. */
+/** One-line gist of an exercise payload for the sequence list. */
 function summarize(data: Record<string, unknown>): string {
   for (const key of ['word', 'prompt', 'words', 'parts', 'answer', 'steps']) {
     const value = data[key];
     if (typeof value === 'string' && value) return value;
     if (Array.isArray(value) && value.length) {
       if (typeof value[0] === 'string') return value.join(' · ');
-      return `${value.length} steps`;
+      return `${value.length} messages`;
     }
   }
   return Object.keys(data).join(', ');

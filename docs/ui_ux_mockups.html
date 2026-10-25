@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VocabLearn — UI/UX Design Specification</title>
+<style>
+/* ════════════════════════════════════════════════════
+   GLOBAL
+════════════════════════════════════════════════════ */
+@page { size: A4; margin: 1.4cm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:       #1AAD96;
+  --primary-dark:  #14907E;
+  --primary-light: #E0F5F1;
+  --primary-mid:   #56C5B4;
+  --easy:          #58CC02;
+  --easy-dark:     #2E8C00;
+  --again:         #FF4B4B;
+  --text:          #1A1A1A;
+  --text2:         #555;
+  --border:        #E0E0E0;
+  --surface:       #FFFFFF;
+  --bg:            #F7FDFC;
+  --dark-bg:       #0F1C1A;
+  --dark-surface:  #1A2B28;
+  --dark-border:   #2A3D3A;
+  --radius-sm:     8px;
+  --radius-md:     14px;
+  --radius-lg:     20px;
+  --radius-xl:     28px;
+  --radius-pill:   999px;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  background: #F2F2F7;
+  color: var(--text);
+  padding: 20px;
+}
+
+/* ════════════════════════════════════════════════════
+   PAGE LAYOUT
+════════════════════════════════════════════════════ */
+.doc-cover {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 20px;
+  padding: 48px 40px;
+  margin-bottom: 32px;
+  text-align: center;
+  color: #fff;
+  page-break-after: always;
+}
+.doc-cover .app-name {
+  font-size: 42pt;
+  font-weight: 900;
+  letter-spacing: -2px;
+  margin-bottom: 8px;
+}
+.doc-cover .doc-title {
+  font-size: 16pt;
+  font-weight: 300;
+  opacity: 0.9;
+  margin-bottom: 24px;
+}
+.doc-cover .chips {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.doc-cover .chip {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 50px;
+  padding: 5px 16px;
+  font-size: 9.5pt;
+  font-weight: 600;
+}
+
+/* ════════════════════════════════════════════════════
+   SECTION HEADERS
+════════════════════════════════════════════════════ */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 36px 0 20px;
+  page-break-after: avoid;
+}
+.section-header .num {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 13pt;
+  flex-shrink: 0;
+}
+.section-header h2 {
+  font-size: 16pt;
+  font-weight: 800;
+  color: var(--text);
+}
+.section-header .divider {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(to right, var(--primary-light), transparent);
+}
+
+/* ════════════════════════════════════════════════════
+   PHONE FRAME
+════════════════════════════════════════════════════ */
+.screens-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  justify-content: center;
+}
+.screen-wrap {
+  text-align: center;
+  flex: 0 0 auto;
+}
+.screen-label {
+  font-size: 9.5pt;
+  font-weight: 700;
+  color: var(--text2);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.phone {
+  width: 220px;
+  background: #1A1A1A;
+  border-radius: 40px;
+  padding: 12px 10px 16px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.28), 0 0 0 2px #333;
+  display: inline-block;
+}
+.phone-notch {
+  width: 70px;
+  height: 22px;
+  background: #1A1A1A;
+  border-radius: 0 0 14px 14px;
+  margin: 0 auto 6px;
+  position: relative;
+  z-index: 2;
+}
+.phone-notch::before {
+  content: '';
+  position: absolute;
+  top: 6px; left: 50%; transform: translateX(-50%);
+  width: 8px; height: 8px;
+  background: #333;
+  border-radius: 50%;
+}
+.phone-screen {
+  background: var(--surface);
+  border-radius: 28px;
+  overflow: hidden;
+  min-height: 400px;
+  position: relative;
+}
+.phone-screen.dark { background: var(--dark-bg); }
+
+/* ════════════════════════════════════════════════════
+   DESIGN TOKENS SECTION
+════════════════════════════════════════════════════ */
+.tokens-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.token-card {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.token-swatch {
+  height: 52px;
+}
+.token-info {
+  background: #fff;
+  padding: 8px 10px;
+}
+.token-info .name { font-size: 9pt; font-weight: 700; color: #333; }
+.token-info .hex  { font-size: 8.5pt; color: #888; font-family: monospace; }
+
+.type-samples { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+.type-sample { background: #fff; border-radius: 10px; padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.type-sample .label { font-size: 8pt; color: #aaa; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+
+.radius-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.radius-demo { background: #fff; border: 2px solid var(--primary-light); padding: 14px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.radius-demo .rlabel { font-size: 8pt; color: #aaa; margin-top: 8px; text-align: center; }
+
+/* ════════════════════════════════════════════════════
+   SCREEN CONTENT ELEMENTS
+════════════════════════════════════════════════════ */
+
+/* Status bar */
+.s-statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px 2px;
+  font-size: 8pt;
+  font-weight: 700;
+}
+.s-statusbar.dark { color: #fff; }
+.s-statusbar.light { color: #1a1a1a; }
+.s-statusbar .time { font-weight: 800; }
+.s-statusbar .icons { display: flex; gap: 3px; align-items: center; }
+.s-bar-icon { width: 14px; height: 8px; border: 1.5px solid currentColor; border-radius: 2px; position: relative; }
+.s-bar-icon::after { content: ''; position: absolute; left: 2px; top: 1.5px; bottom: 1.5px; right: 5px; background: currentColor; border-radius: 1px; }
+
+/* App bar */
+.s-appbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.s-appbar.dark { background: var(--dark-surface); border-color: var(--dark-border); }
+.s-appbar-title { font-size: 13pt; font-weight: 800; }
+.s-appbar-title.dark { color: #fff; }
+.s-appbar-badges { display: flex; gap: 6px; }
+.badge-pill {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border-radius: 50px;
+  padding: 3px 8px;
+  font-size: 8pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.badge-pill.dark { background: rgba(26,173,150,0.2); color: var(--primary-mid); }
+
+/* Hero card */
+.s-hero {
+  margin: 8px 10px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--primary), #1C9E8C);
+  padding: 18px 16px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.s-hero::before {
+  content: '';
+  position: absolute;
+  top: -20px; right: -10px;
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.s-hero .greeting { font-size: 8pt; font-weight: 700; opacity: 0.9; margin-bottom: 2px; }
+.s-hero .headline { font-size: 15pt; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; }
+.s-hero .sub { font-size: 8pt; opacity: 0.8; margin-top: 4px; }
+.s-hero .continue-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.s-hero .play-btn {
+  width: 30px; height: 30px;
+  background: var(--primary);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.s-hero .play-btn::after {
+  content: '';
+  width: 0; height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 9px solid #fff;
+  margin-left: 2px;
+}
+.s-hero .cont-text .cont-label { font-size: 7pt; color: #888; font-weight: 700; }
+.s-hero .cont-text .cont-title { font-size: 9pt; color: #1a1a1a; font-weight: 900; }
+
+/* Section card */
+.s-section-card {
+  margin: 6px 10px;
+  border: 2px solid rgba(26,173,150,0.3);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+}
+.s-section-card.dark { background: var(--dark-surface); border-color: rgba(26,173,150,0.25); }
+.s-sec-header {
+  background: var(--primary);
+  padding: 10px 12px;
+}
+.s-sec-header.dark { background: #1E4D45; }
+.s-sec-header-row { display: flex; align-items: center; gap: 8px; }
+.s-sec-icon {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 13pt;
+}
+.s-sec-info { flex: 1; }
+.s-sec-num { font-size: 7pt; color: rgba(255,255,255,0.8); font-weight: 700; }
+.s-sec-title { font-size: 10pt; font-weight: 900; color: #fff; }
+.s-sec-sub { font-size: 7pt; color: rgba(255,255,255,0.8); }
+.s-progress-bar {
+  height: 7px;
+  background: rgba(0,0,0,0.15);
+  border-radius: 50px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.s-progress-fill { height: 100%; background: #FFC800; border-radius: 50px; }
+
+/* Level nodes area */
+.s-levels { padding: 12px; display: flex; justify-content: space-around; align-items: flex-end; }
+.s-node-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.s-node {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 11pt; color: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.18), 0 6px 14px rgba(0,0,0,0.12);
+  position: relative;
+}
+.s-node.active {
+  box-shadow: 0 4px 0 rgba(0,0,0,0.2), 0 0 0 6px rgba(26,173,150,0.12), 0 8px 20px rgba(26,173,150,0.3);
+}
+.s-node.locked { background: #e8e8e8; color: #aaa; border-color: #ddd; box-shadow: none; }
+.s-node .start-tag {
+  position: absolute;
+  top: -22px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  padding: 2px 8px;
+  font-size: 7pt;
+  font-weight: 900;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.s-node-label {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 7.5pt;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+.s-node-label.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.s-node-stars { display: flex; gap: 1px; }
+.s-star { font-size: 9pt; }
+
+/* Bottom nav */
+.s-bottomnav {
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 0 10px;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+}
+.s-bottomnav.dark { background: var(--dark-surface); border-color: var(--dark-border); }
+.s-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 14px;
+}
+.s-nav-icon {
+  width: 34px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50px;
+  font-size: 11pt;
+}
+.s-nav-icon.active { background: rgba(26,173,150,0.15); }
+.s-nav-label { font-size: 7pt; font-weight: 600; color: #aaa; }
+.s-nav-label.active { color: var(--primary); font-weight: 700; }
+
+/* ── Auth screen ── */
+.s-auth {
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f7fdfc;
+}
+.s-auth .auth-logo {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 22pt; font-weight: 900;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 20px rgba(26,173,150,0.35);
+}
+.s-auth h3 { font-size: 14pt; font-weight: 900; margin-bottom: 4px; }
+.s-auth .auth-sub { font-size: 8pt; color: #888; margin-bottom: 16px; }
+.s-auth .auth-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px;
+  width: 100%;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+.s-auth .field {
+  background: #f5f5f5;
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  font-size: 8.5pt;
+  color: #aaa;
+  border: 1.5px solid #e8e8e8;
+}
+.s-auth .field.active { border-color: var(--primary); background: var(--primary-light); color: #333; }
+.s-auth .auth-btn {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50px;
+  padding: 10px;
+  text-align: center;
+  font-size: 9.5pt;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.s-auth .auth-link { font-size: 8pt; color: var(--primary); text-align: center; margin-top: 10px; font-weight: 600; }
+
+/* ── Lesson / Exercise screen ── */
+.s-lesson {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.s-lesson .topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.s-lesson .close-x {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12pt; color: #999; flex-shrink: 0;
+}
+.s-lesson .prog-bar { flex: 1; height: 5px; background: var(--border); border-radius: 50px; overflow: hidden; }
+.s-lesson .prog-fill { height: 100%; background: var(--primary); border-radius: 50px; }
+.s-lesson .prog-count { font-size: 7.5pt; color: #aaa; font-weight: 600; white-space: nowrap; }
+.s-lesson .media-box {
+  background: var(--primary-light);
+  border-radius: 12px;
+  height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 10px;
+  font-size: 22pt;
+}
+.s-lesson .word-en { font-size: 18pt; font-weight: 900; letter-spacing: -0.5px; }
+.s-lesson .word-kd { font-size: 11pt; color: var(--primary); font-weight: 700; direction: rtl; }
+.s-lesson .phonetic { font-size: 8pt; color: #888; margin-top: 2px; }
+.s-lesson .example-box {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 10px;
+  border-left: 3px solid var(--primary);
+}
+.s-lesson .example-en { font-size: 8pt; color: #444; }
+.s-lesson .example-en em { color: var(--primary); font-style: normal; font-weight: 700; }
+.s-lesson .example-kd { font-size: 8pt; color: #888; direction: rtl; margin-top: 2px; }
+.s-lesson .continue-btn {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50px;
+  padding: 11px;
+  text-align: center;
+  font-size: 10pt;
+  font-weight: 800;
+  margin-top: auto;
+}
+
+/* ── Exercise: pick the meaning ── */
+.s-exercise { padding: 10px 12px; }
+.s-exercise .prompt { font-size: 11pt; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+.s-exercise .choice-pill {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 9pt;
+  font-weight: 600;
+  color: var(--text);
+  background: #fff;
+}
+.s-exercise .choice-pill.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border-width: 2px;
+}
+.s-exercise .choice-pill.correct {
+  border-color: var(--easy);
+  background: rgba(88,204,2,0.1);
+  color: var(--easy-dark);
+  border-width: 2px;
+}
+.s-exercise .choice-pill.wrong {
+  border-color: var(--again);
+  background: rgba(255,75,75,0.08);
+  color: var(--again);
+  border-width: 2px;
+}
+.feedback-panel {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 3px solid var(--easy);
+  padding: 10px 12px 14px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+}
+.feedback-panel.wrong { border-top-color: var(--again); }
+.feedback-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.feedback-icon {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--easy);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10pt; color: var(--easy);
+}
+.feedback-icon.wrong { border-color: var(--again); color: var(--again); }
+.feedback-title { font-size: 11pt; font-weight: 800; color: var(--easy); }
+.feedback-title.wrong { color: var(--again); }
+.feedback-btn {
+  background: var(--easy);
+  color: #fff;
+  border-radius: 50px;
+  padding: 9px;
+  text-align: center;
+  font-size: 9.5pt;
+  font-weight: 800;
+}
+.feedback-btn.wrong { background: var(--again); }
+
+/* ── Spelling exercise ── */
+.s-spell { padding: 10px 12px; }
+.s-spell .prompt { font-size: 11pt; font-weight: 700; margin-bottom: 10px; }
+.s-spell .audio-box {
+  background: var(--primary-light);
+  border-radius: 10px;
+  height: 70px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+  font-size: 18pt;
+  border: 1.5px solid rgba(26,173,150,0.3);
+}
+.s-spell .letter-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.s-spell .letter-box {
+  width: 22px; height: 28px;
+  border-bottom: 2px solid var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12pt; font-weight: 800; color: var(--text);
+}
+.s-spell .letter-box.empty { border-bottom-color: var(--border); }
+.keyboard-preview {
+  background: #f0f0f5;
+  border-top: 1px solid #ddd;
+  padding: 8px 4px 4px;
+  margin: 0 -12px;
+}
+.kb-row { display: flex; gap: 3px; justify-content: center; margin-bottom: 3px; }
+.kb-key {
+  width: 18px; height: 24px;
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 1.5px 0 #c0c0c0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: var(--text);
+}
+.kb-key.highlight {
+  background: #fff;
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+/* ── Profile screen ── */
+.s-profile { padding: 12px; }
+.s-profile .profile-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  border: 1px solid var(--border);
+}
+.s-profile .avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.s-profile .avatar {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 50%;
+  color: #fff;
+  font-size: 16pt;
+  font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.s-profile .user-name { font-size: 11pt; font-weight: 800; }
+.s-profile .user-email { font-size: 8pt; color: #888; }
+.s-settings-group { margin-bottom: 12px; }
+.s-settings-group .group-title {
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-bottom: 5px;
+  padding-left: 2px;
+}
+.s-settings-group .group-box {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.s-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.s-setting-row:last-child { border-bottom: none; }
+.s-setting-icon {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11pt;
+  flex-shrink: 0;
+}
+.s-setting-info { flex: 1; }
+.s-setting-title { font-size: 8.5pt; font-weight: 600; }
+.s-setting-sub { font-size: 7pt; color: #aaa; }
+.s-setting-arrow { font-size: 10pt; color: #ccc; }
+
+/* ── Practice (Review) screen ── */
+.s-review { padding: 10px 12px; }
+.s-review .screen-title { font-size: 13pt; font-weight: 800; margin-bottom: 3px; }
+.s-review .screen-sub { font-size: 7.5pt; color: #888; margin-bottom: 12px; }
+.puzzle-card {
+  border-radius: 16px;
+  margin-bottom: 10px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+.puzzle-card .card-text { flex: 1; }
+.puzzle-card .card-title { font-size: 11pt; font-weight: 800; color: #fff; line-height: 1.1; }
+.puzzle-card .card-sub { font-size: 7.5pt; color: rgba(255,255,255,0.85); margin-top: 3px; }
+.puzzle-card .word-badge {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border-radius: 50px;
+  padding: 2px 8px;
+  font-size: 7pt;
+  font-weight: 700;
+  margin-top: 4px;
+  display: inline-block;
+}
+.puzzle-card .card-emoji { font-size: 28pt; opacity: 0.85; }
+.pc-blue { background: linear-gradient(135deg, #4A90E2, #2563EB); }
+.pc-purple { background: linear-gradient(135deg, #9B59B6, #7C3AED); }
+.pc-teal { background: linear-gradient(135deg, #1AAD96, #0891B2); }
+.pc-orange { background: linear-gradient(135deg, #F59E0B, #D97706); }
+
+/* ── Lesson complete screen ── */
+.s-complete {
+  background: linear-gradient(180deg, #0F1C1A 0%, #1E2D2A 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 14px;
+  min-height: 420px;
+}
+.s-complete .complete-icon { font-size: 36pt; margin-bottom: 8px; }
+.s-complete h3 { font-size: 18pt; font-weight: 900; color: #fff; margin-bottom: 4px; }
+.s-complete .complete-sub { font-size: 9pt; color: rgba(255,255,255,0.7); margin-bottom: 20px; }
+.s-complete .stats-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.s-complete .stat-box {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: center;
+  min-width: 70px;
+}
+.s-complete .stat-val { font-size: 16pt; font-weight: 900; color: #FFC800; }
+.s-complete .stat-lbl { font-size: 7.5pt; color: rgba(255,255,255,0.6); }
+.s-complete .stars-row { display: flex; gap: 6px; margin-bottom: 20px; font-size: 22pt; }
+.s-complete .done-btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  border-radius: 50px;
+  padding: 11px 40px;
+  font-size: 10pt;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ════════════════════════════════════════════════════
+   COMPONENT SPECS
+════════════════════════════════════════════════════ */
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.spec-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.spec-card h4 { font-size: 10pt; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; border-bottom: 1px solid var(--primary-light); padding-bottom: 5px; }
+.spec-card ul { margin-left: 16px; }
+.spec-card li { font-size: 8.5pt; color: #555; margin-bottom: 4px; }
+.spec-card li strong { color: #333; }
+
+/* ════════════════════════════════════════════════════
+   FLOW DIAGRAM
+════════════════════════════════════════════════════ */
+.flow { display: flex; align-items: center; gap: 0; flex-wrap: wrap; justify-content: center; margin: 16px 0; }
+.flow-node {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 8.5pt;
+  font-weight: 700;
+  text-align: center;
+  min-width: 70px;
+}
+.flow-node.secondary { background: #6C63FF; }
+.flow-node.success { background: var(--easy-dark); }
+.flow-node.neutral { background: #888; }
+.flow-arrow {
+  color: #aaa;
+  font-size: 14pt;
+  padding: 0 4px;
+  font-weight: 300;
+}
+
+/* print */
+@media print {
+  .doc-cover { page-break-after: always; }
+  .section-header { page-break-before: auto; }
+  .screens-row { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     COVER PAGE
+══════════════════════════════════════════════════════ -->
+<div class="doc-cover">
+  <div class="app-name">VocabLearn</div>
+  <div class="doc-title">UI / UX Design Specification &amp; Screen Mockups</div>
+  <p style="opacity:0.75; font-size:10pt; margin-bottom:20px;">CEFR English–Kurdish (Sorani) Vocabulary Learning App &nbsp;·&nbsp; Flutter Mobile</p>
+  <div class="chips">
+    <span class="chip">Version 1.0</span>
+    <span class="chip">June 2026</span>
+    <span class="chip">iOS &amp; Android</span>
+    <span class="chip">Light + Dark Mode</span>
+    <span class="chip">EN + ckb Localised</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     1. DESIGN TOKENS
+══════════════════════════════════════════════════════ -->
+<div class="section-header">
+  <div class="num">1</div>
+  <h2>Design Tokens &amp; Visual Language</h2>
+  <div class="divider"></div>
+</div>
+
+<h3 style="font-size:10pt; color:#555; margin-bottom:10px; font-weight:600;">1.1 Colour Palette</h3>
+<div class="tokens-grid">
+  <div class="token-card">
+    <div class="token-swatch" style="background:#1AAD96;"></div>
+    <div class="token-info"><div class="name">Primary</div><div class="hex">#1AAD96</div></div>
+  </div>
+  <div class="token-card">
+    <div class="token-swatch" style="background:#14907E;"></div>
+    <div class="token-info"><div class="name">Primary Dark</div><div class="hex">#14907E</div></div>
+  </div>
+  <div class="token-card">
+    <div class="token-swatch" style="background:#E0F5F1;"></div>
+    <div class="token-info"><div class="name">Primary Light</div><div class="hex">#E0F5F1</div></div>
+  </div>
+  <div class="token-card">
+    <div class="token-swatch" style="background:#56C5B4;"></div>
+    <div class="token-info"><div class="name">Primary Mid</div><div class="hex">#56C5B4</div></div>
+  </div>
+  <div class="token-card">
+    <div class="token-swatch" style="background:#58CC02;"></div>
+    <div class="token-info"><div class="name">Correct (Easy)</div><div class="hex">#58CC02</div></div>
+  </div>
+  <div class="token-card">
+    <div class="token-swatch" style="background:#FF4B4B;"></div>
+    <div class="token-info"><div class="name">Incorrect (Again)</div><div class="hex">#FF4B4B</div></div>
+  </div>
+  <div class="token-card">
+    <div class="token-swatch" style="background:#FFC800;"></div>
+    <div class="token-info"><div class="name">Stars / XP</div><div class="hex">#FFC800</div></div>
+  </div>
+  <div class="token-card">
+    <div class="token-swatch" style="background:#0F1C1A;"></div>
+    <div class="token-info"><div class="name">Dark Background</div><div class="hex">#0F1C1A</div></div>
+  </div>
+</div>
+
+<h3 style="font-size:10pt; color:#555; margin-bottom:8px; font-weight:600;">1.2 Typography</h3>
+<div class="type-samples">
+  <div class="type-sample">
+    <div class="label">Display / Hero Headline</div>
+    <div style="font-size:22pt; font-weight:900; letter-spacing:-1px; line-height:1.05;">Ready to learn?</div>
+    <div style="font-size:8pt; color:#aaa; margin-top:4px;">36sp · Weight 900 · LS -1.0 · Calibri/Segoe UI</div>
+  </div>
+  <div class="type-sample">
+    <div class="label">Section Title</div>
+    <div style="font-size:15pt; font-weight:900; letter-spacing:-0.3px;">Essential Vocabulary</div>
+    <div style="font-size:8pt; color:#aaa; margin-top:4px;">22sp · Weight 900 · LS -0.3</div>
+  </div>
+  <div class="type-sample">
+    <div class="label">Body Large — English word</div>
+    <div style="font-size:12pt; font-weight:400; line-height:1.35;">The <span style="color:#1AAD96;font-weight:700;">apple</span> is on the table.</div>
+    <div style="font-size:8pt; color:#aaa; margin-top:4px;">16sp · Weight 400 (bold keyword: 700, teal)</div>
+  </div>
+  <div class="type-sample">
+    <div class="label">Kurdish (Sorani) — RTL, Arabic script</div>
+    <div style="font-size:13pt; font-weight:700; direction:rtl; text-align:right; color:#1AAD96;">سێوەکە لەسەر مێزەکەیە</div>
+    <div style="font-size:8pt; color:#aaa; margin-top:4px;">18sp · Weight 700 · RTL · KurdishText widget</div>
+  </div>
+  <div class="type-sample">
+    <div class="label">Label / Badge</div>
+    <div style="font-size:9pt; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#888;">SECTION 1 · 8 LEVELS</div>
+    <div style="font-size:8pt; color:#aaa; margin-top:4px;">12sp · Weight 700 · Uppercase · LS 0.5–1.0</div>
+  </div>
+</div>
+
+<h3 style="font-size:10pt; color:#555; margin-bottom:8px; font-weight:600;">1.3 Border Radius Scale</h3>
+<div class="radius-row">
+  <div>
+    <div class="radius-demo" style="border-radius:4px; display:inline-block;"><div style="width:50px;height:30px;"></div></div>
+    <div class="rlabel" style="font-size:8pt;color:#aaa;margin-top:4px;">XS · 4px</div>
+  </div>
+  <div>
+    <div class="radius-demo" style="border-radius:8px; display:inline-block;"><div style="width:50px;height:30px;"></div></div>
+    <div class="rlabel" style="font-size:8pt;color:#aaa;margin-top:4px;">SM · 8px</div>
+  </div>
+  <div>
+    <div class="radius-demo" style="border-radius:14px; display:inline-block;"><div style="width:50px;height:30px;"></div></div>
+    <div class="rlabel" style="font-size:8pt;color:#aaa;margin-top:4px;">MD · 14px</div>
+  </div>
+  <div>
+    <div class="radius-demo" style="border-radius:20px; display:inline-block;"><div style="width:50px;height:30px;"></div></div>
+    <div class="rlabel" style="font-size:8pt;color:#aaa;margin-top:4px;">LG · 20px</div>
+  </div>
+  <div>
+    <div class="radius-demo" style="border-radius:28px; display:inline-block;"><div style="width:50px;height:30px;"></div></div>
+    <div class="rlabel" style="font-size:8pt;color:#aaa;margin-top:4px;">XL · 28px</div>
+  </div>
+  <div>
+    <div class="radius-demo" style="border-radius:999px; display:inline-block;"><div style="width:60px;height:30px;"></div></div>
+    <div class="rlabel" style="font-size:8pt;color:#aaa;margin-top:4px;">Pill · 999px</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     2. USER FLOW
+══════════════════════════════════════════════════════ -->
+<div class="section-header">
+  <div class="num">2</div>
+  <h2>User Flow</h2>
+  <div class="divider"></div>
+</div>
+
+<p style="font-size:9pt; color:#555; margin-bottom:14px;">Primary learning loop from app launch to lesson completion:</p>
+
+<div class="flow">
+  <div class="flow-node neutral">App Launch</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node secondary">Login / Register</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">Home Path</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">Tap Level</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">Exercise Session</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node success">Level Complete</div>
+</div>
+<div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+  <div style="font-size:8pt; color:#888;">↓ also</div>
+</div>
+<div class="flow" style="margin-top:8px;">
+  <div class="flow-node">Home Path</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node secondary">Practice Tab</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">Pick Puzzle Type</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node">Review Session</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node success">Back to Practice</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     3. SCREEN MOCKUPS
+══════════════════════════════════════════════════════ -->
+<div class="section-header">
+  <div class="num">3</div>
+  <h2>Screen Mockups</h2>
+  <div class="divider"></div>
+</div>
+
+<!-- Row 1: Auth + Home Light + Home Dark -->
+<div class="screens-row">
+
+  <!-- Auth screen -->
+  <div class="screen-wrap">
+    <div class="screen-label">Login Screen</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-auth">
+          <div class="auth-logo">V</div>
+          <h3>Welcome back</h3>
+          <p class="auth-sub">Sign in to continue learning</p>
+          <div class="auth-card">
+            <div class="field">Email address</div>
+            <div class="field active">Password ••••••</div>
+            <div class="auth-btn">Sign In</div>
+          </div>
+          <div class="auth-link">Don't have an account? Register →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Home Light -->
+  <div class="screen-wrap">
+    <div class="screen-label">Home — Light Mode</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-appbar">
+          <div class="s-appbar-title">Home</div>
+          <div class="s-appbar-badges">
+            <div class="badge-pill">🔥 5</div>
+            <div class="badge-pill">⚡ 340</div>
+          </div>
+        </div>
+        <div style="overflow:hidden; max-height:340px;">
+          <div class="s-hero">
+            <div class="greeting">Good morning, Sara 🙌</div>
+            <div class="headline">Ready to<br>learn?</div>
+            <div class="sub">Pick up where you left off!</div>
+            <div class="continue-card">
+              <div class="play-btn"></div>
+              <div class="cont-text">
+                <div class="cont-label">CONTINUE LEARNING</div>
+                <div class="cont-title">A1 · Greetings</div>
+              </div>
+            </div>
+          </div>
+          <div class="s-section-card">
+            <div class="s-sec-header">
+              <div class="s-sec-header-row">
+                <div class="s-sec-icon">📚</div>
+                <div class="s-sec-info">
+                  <div class="s-sec-num">SECTION 1</div>
+                  <div class="s-sec-title">Foundations</div>
+                  <div class="s-sec-sub">8 levels · 3 completed</div>
+                </div>
+                <div style="color:rgba(255,255,255,0.7); font-size:14pt;">⌄</div>
+              </div>
+              <div class="s-progress-bar"><div class="s-progress-fill" style="width:37.5%;"></div></div>
+            </div>
+            <div class="s-levels">
+              <div class="s-node-wrap">
+                <div class="s-node" style="background:linear-gradient(135deg,#4CAF50,#2E7D32);">A1</div>
+                <div class="s-node-label">Greetings</div>
+                <div class="s-node-stars">⭐⭐⭐</div>
+              </div>
+              <div class="s-node-wrap">
+                <div class="s-node active" style="background:linear-gradient(135deg,#1AAD96,#14907E);">
+                  <div class="start-tag">START</div>
+                  A1
+                </div>
+                <div class="s-node-label active">Numbers</div>
+              </div>
+              <div class="s-node-wrap">
+                <div class="s-node locked">🔒</div>
+                <div class="s-node-label" style="color:#aaa; border-color:#eee;">Colors</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-bottomnav">
+          <div class="s-nav-item">
+            <div class="s-nav-icon active">🏠</div>
+            <div class="s-nav-label active">Home</div>
+          </div>
+          <div class="s-nav-item">
+            <div class="s-nav-icon">🎯</div>
+            <div class="s-nav-label">Practice</div>
+          </div>
+          <div class="s-nav-item">
+            <div class="s-nav-icon">👤</div>
+            <div class="s-nav-label">Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Home Dark -->
+  <div class="screen-wrap">
+    <div class="screen-label">Home — Dark Mode</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen dark">
+        <div class="s-statusbar dark"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-appbar dark">
+          <div class="s-appbar-title dark">Home</div>
+          <div class="s-appbar-badges">
+            <div class="badge-pill dark">🔥 5</div>
+            <div class="badge-pill dark">⚡ 340</div>
+          </div>
+        </div>
+        <div style="overflow:hidden; max-height:340px;">
+          <div class="s-hero" style="background:linear-gradient(135deg,#1E4D45,#14302A);">
+            <div class="greeting">Good morning, Sara 🙌</div>
+            <div class="headline">Ready to<br>learn?</div>
+            <div class="sub">Pick up where you left off!</div>
+            <div class="continue-card" style="background:#233B37;">
+              <div class="play-btn"></div>
+              <div class="cont-text">
+                <div class="cont-label">CONTINUE LEARNING</div>
+                <div class="cont-title" style="color:#e0e0e0;">A1 · Greetings</div>
+              </div>
+            </div>
+          </div>
+          <div class="s-section-card dark">
+            <div class="s-sec-header dark">
+              <div class="s-sec-header-row">
+                <div class="s-sec-icon">📚</div>
+                <div class="s-sec-info">
+                  <div class="s-sec-num">SECTION 1</div>
+                  <div class="s-sec-title">Foundations</div>
+                  <div class="s-sec-sub">8 levels · 3 completed</div>
+                </div>
+                <div style="color:rgba(255,255,255,0.6); font-size:14pt;">⌄</div>
+              </div>
+              <div class="s-progress-bar"><div class="s-progress-fill" style="width:37.5%;"></div></div>
+            </div>
+            <div class="s-levels" style="background:#1A2B28;">
+              <div class="s-node-wrap">
+                <div class="s-node" style="background:linear-gradient(135deg,#4CAF50,#2E7D32);">A1</div>
+                <div class="s-node-label" style="background:#1E3530; border-color:#2A4540; color:#ddd;">Greetings</div>
+                <div class="s-node-stars">⭐⭐⭐</div>
+              </div>
+              <div class="s-node-wrap">
+                <div class="s-node active" style="background:linear-gradient(135deg,#1AAD96,#14907E);">
+                  <div class="start-tag">START</div>
+                  A1
+                </div>
+                <div class="s-node-label active">Numbers</div>
+              </div>
+              <div class="s-node-wrap">
+                <div class="s-node locked" style="background:#2A3D3A; border-color:#3A5550;">🔒</div>
+                <div class="s-node-label" style="color:#666; border-color:#2A3D3A; background:#1E2D2A;">Colors</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-bottomnav dark">
+          <div class="s-nav-item">
+            <div class="s-nav-icon active">🏠</div>
+            <div class="s-nav-label active">Home</div>
+          </div>
+          <div class="s-nav-item">
+            <div class="s-nav-icon">🎯</div>
+            <div class="s-nav-label" style="color:#555;">Practice</div>
+          </div>
+          <div class="s-nav-item">
+            <div class="s-nav-icon">👤</div>
+            <div class="s-nav-label" style="color:#555;">Profile</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /screens-row -->
+
+
+<!-- Row 2: Lesson word card + Exercise (pick meaning) + Feedback -->
+<div class="screens-row">
+
+  <!-- Lesson word card -->
+  <div class="screen-wrap">
+    <div class="screen-label">Word Card — Lesson</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-lesson">
+          <div class="topbar">
+            <div class="close-x">✕</div>
+            <div class="prog-bar"><div class="prog-fill" style="width:40%;"></div></div>
+            <div class="prog-count">4 of 10</div>
+          </div>
+          <div class="media-box">🎬</div>
+          <div class="word-en">apple</div>
+          <div class="word-kd">سێو</div>
+          <div class="phonetic">/ˈæp.əl/ · noun</div>
+          <div class="example-box">
+            <div class="example-en">I eat an <em>apple</em> every day.</div>
+            <div class="example-kd">ئەمن ڕۆژانە سێوێک دەخوەم.</div>
+          </div>
+          <div style="flex:1;"></div>
+          <div class="continue-btn">Continue</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise: pick meaning (with selection) -->
+  <div class="screen-wrap">
+    <div class="screen-label">Exercise — Pick Meaning</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-lesson">
+          <div class="topbar">
+            <div class="close-x">✕</div>
+            <div class="prog-bar"><div class="prog-fill" style="width:60%;"></div></div>
+            <div class="prog-count">6 of 10</div>
+          </div>
+        </div>
+        <div class="s-exercise" style="margin-top:-10px;">
+          <div class="media-box" style="height:80px; margin-bottom:10px;">🔊</div>
+          <div class="prompt">What is the Kurdish word for "school"?</div>
+          <div class="choice-pill">مال</div>
+          <div class="choice-pill selected">قوتابخانە</div>
+          <div class="choice-pill">باخچە</div>
+          <div class="choice-pill">کتێب</div>
+        </div>
+        <div style="padding: 0 12px; position:absolute; bottom:10px; left:0; right:0;">
+          <div class="continue-btn" style="background:#1AAD96;">Check</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise feedback: correct -->
+  <div class="screen-wrap">
+    <div class="screen-label">Feedback — Correct Answer</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-lesson">
+          <div class="topbar">
+            <div class="close-x">✕</div>
+            <div class="prog-bar"><div class="prog-fill" style="width:70%;"></div></div>
+            <div class="prog-count">7 of 10</div>
+          </div>
+        </div>
+        <div class="s-exercise" style="margin-top:-10px;">
+          <div class="media-box" style="height:80px; margin-bottom:10px;">🔊</div>
+          <div class="prompt">What is the Kurdish word for "school"?</div>
+          <div class="choice-pill" style="opacity:0.5;">مال</div>
+          <div class="choice-pill correct">قوتابخانە ✓</div>
+          <div class="choice-pill" style="opacity:0.5;">باخچە</div>
+          <div class="choice-pill" style="opacity:0.5;">کتێب</div>
+        </div>
+        <div class="feedback-panel">
+          <div class="feedback-row">
+            <div class="feedback-icon">✓</div>
+            <div class="feedback-title">Correct!</div>
+          </div>
+          <div class="feedback-btn">Next</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /screens-row -->
+
+
+<!-- Row 3: Spelling + Practice Hub + Lesson Complete -->
+<div class="screens-row">
+
+  <!-- Spelling exercise -->
+  <div class="screen-wrap">
+    <div class="screen-label">Exercise — Spell the Word</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-lesson">
+          <div class="topbar">
+            <div class="close-x">✕</div>
+            <div class="prog-bar"><div class="prog-fill" style="width:50%;"></div></div>
+            <div class="prog-count">5 of 10</div>
+          </div>
+        </div>
+        <div class="s-spell" style="margin-top:-10px;">
+          <div class="audio-box">🔊 <span style="font-size:9pt; color:#1AAD96; font-weight:700; margin-left:6px;">Playing…</span></div>
+          <div class="prompt">Spell what you hear</div>
+          <div class="letter-row">
+            <div class="letter-box">t</div>
+            <div class="letter-box">r</div>
+            <div class="letter-box">e</div>
+            <div class="letter-box empty"></div>
+            <div class="letter-box empty"></div>
+          </div>
+          <div class="keyboard-preview">
+            <div class="kb-row">
+              <div class="kb-key">q</div><div class="kb-key">w</div>
+              <div class="kb-key highlight">e</div>
+              <div class="kb-key">r</div><div class="kb-key highlight">t</div>
+              <div class="kb-key">y</div><div class="kb-key">u</div><div class="kb-key">i</div><div class="kb-key">o</div><div class="kb-key">p</div>
+            </div>
+            <div class="kb-row">
+              <div class="kb-key">a</div><div class="kb-key">s</div><div class="kb-key">d</div><div class="kb-key">f</div><div class="kb-key">g</div><div class="kb-key">h</div><div class="kb-key">j</div><div class="kb-key">k</div><div class="kb-key">l</div>
+            </div>
+            <div class="kb-row">
+              <div class="kb-key">z</div><div class="kb-key">x</div><div class="kb-key">c</div><div class="kb-key">v</div><div class="kb-key">b</div><div class="kb-key">n</div><div class="kb-key">m</div>
+              <div class="kb-key" style="width:28px; font-size:9pt;">⌫</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Practice Hub -->
+  <div class="screen-wrap">
+    <div class="screen-label">Practice Hub</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-appbar">
+          <div class="s-appbar-title">Practice</div>
+          <div class="s-appbar-badges">
+            <div class="badge-pill">🔥 5</div>
+            <div class="badge-pill">⚡ 340</div>
+          </div>
+        </div>
+        <div class="s-review">
+          <div class="screen-title">Word puzzles</div>
+          <div class="screen-sub">Pick a puzzle to practice your vocabulary.</div>
+          <div class="puzzle-card pc-blue">
+            <div class="card-text">
+              <div class="card-title">Meaning</div>
+              <div class="card-sub">Pick the English meaning</div>
+              <div class="word-badge">24 words</div>
+            </div>
+            <div class="card-emoji">🇬🇧</div>
+          </div>
+          <div class="puzzle-card pc-purple">
+            <div class="card-text">
+              <div class="card-title">Translation</div>
+              <div class="card-sub">Pick the Kurdish word</div>
+              <div class="word-badge">24 words</div>
+            </div>
+            <div class="card-emoji">📝</div>
+          </div>
+          <div class="puzzle-card pc-teal">
+            <div class="card-text">
+              <div class="card-title">True or False</div>
+              <div class="card-sub">Is the translation correct?</div>
+              <div class="word-badge">31 words</div>
+            </div>
+            <div class="card-emoji">✅</div>
+          </div>
+          <div class="puzzle-card pc-orange">
+            <div class="card-text">
+              <div class="card-title">Spelling</div>
+              <div class="card-sub">Type what you hear</div>
+              <div class="word-badge">31 words</div>
+            </div>
+            <div class="card-emoji">⌨️</div>
+          </div>
+        </div>
+        <div class="s-bottomnav">
+          <div class="s-nav-item"><div class="s-nav-icon">🏠</div><div class="s-nav-label">Home</div></div>
+          <div class="s-nav-item"><div class="s-nav-icon active">🎯</div><div class="s-nav-label active">Practice</div></div>
+          <div class="s-nav-item"><div class="s-nav-icon">👤</div><div class="s-nav-label">Profile</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lesson Complete -->
+  <div class="screen-wrap">
+    <div class="screen-label">Lesson Complete</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar dark" style="background:#0F1C1A;"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-complete">
+          <div class="complete-icon">🏆</div>
+          <h3>Level Complete!</h3>
+          <p class="complete-sub">A1 · Numbers · You earned 3 stars</p>
+          <div class="stars-row">⭐⭐⭐</div>
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-val">+50</div>
+              <div class="stat-lbl">XP earned</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">90%</div>
+              <div class="stat-lbl">Accuracy</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">🔥6</div>
+              <div class="stat-lbl">Day streak</div>
+            </div>
+          </div>
+          <div class="done-btn">Continue</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /screens-row -->
+
+
+<!-- Row 4: Profile Screen -->
+<div class="screens-row">
+
+  <!-- Profile -->
+  <div class="screen-wrap">
+    <div class="screen-label">Profile &amp; Settings</div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="s-statusbar light"><span class="time">9:41</span><div class="icons">📶 🔋</div></div>
+        <div class="s-appbar">
+          <div class="s-appbar-title">Profile</div>
+          <div class="s-appbar-badges"><div class="badge-pill">🔥 5</div></div>
+        </div>
+        <div class="s-profile">
+          <div class="profile-card">
+            <div class="avatar-row">
+              <div class="avatar">S</div>
+              <div>
+                <div class="user-name">Sara Ahmad</div>
+                <div class="user-email">sara@example.com</div>
+              </div>
+            </div>
+            <div class="s-settings-group">
+              <div class="group-title">Appearance</div>
+              <div class="group-box">
+                <div class="s-setting-row">
+                  <div class="s-setting-icon" style="background:rgba(92,107,192,0.12);">🌙</div>
+                  <div class="s-setting-info">
+                    <div class="s-setting-title">Dark mode</div>
+                    <div class="s-setting-sub">Off — light theme</div>
+                  </div>
+                  <div style="width:32px; height:18px; background:#e0e0e0; border-radius:50px; position:relative;">
+                    <div style="width:14px;height:14px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-settings-group">
+              <div class="group-title">Learning</div>
+              <div class="group-box">
+                <div class="s-setting-row">
+                  <div class="s-setting-icon" style="background:rgba(74,144,226,0.12);">🎯</div>
+                  <div class="s-setting-info">
+                    <div class="s-setting-title">Daily goal</div>
+                    <div class="s-setting-sub">Set how much to practice</div>
+                  </div>
+                  <div class="s-setting-arrow">›</div>
+                </div>
+                <div class="s-setting-row">
+                  <div class="s-setting-icon" style="background:rgba(230,126,34,0.12);">🔔</div>
+                  <div class="s-setting-info">
+                    <div class="s-setting-title">Reminders</div>
+                    <div class="s-setting-sub">Get nudges to keep streak</div>
+                  </div>
+                  <div class="s-setting-arrow">›</div>
+                </div>
+                <div class="s-setting-row">
+                  <div class="s-setting-icon" style="background:rgba(26,173,150,0.12);">🌐</div>
+                  <div class="s-setting-info">
+                    <div class="s-setting-title">App language</div>
+                    <div class="s-setting-sub">English &amp; Sorani Kurdish</div>
+                  </div>
+                  <div class="s-setting-arrow">›</div>
+                </div>
+              </div>
+            </div>
+            <div style="border-radius:10px; border:1px solid #fecaca; background:#fff5f5; padding:10px; text-align:center; font-size:9pt; font-weight:700; color:#dc2626;">
+              Log out
+            </div>
+          </div>
+        </div>
+        <div class="s-bottomnav">
+          <div class="s-nav-item"><div class="s-nav-icon">🏠</div><div class="s-nav-label">Home</div></div>
+          <div class="s-nav-item"><div class="s-nav-icon">🎯</div><div class="s-nav-label">Practice</div></div>
+          <div class="s-nav-item"><div class="s-nav-icon active">👤</div><div class="s-nav-label active">Profile</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description column -->
+  <div style="flex:1; min-width:260px;">
+    <div style="background:#fff; border-radius:14px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,0.06); margin-bottom:14px;">
+      <h4 style="font-size:10pt; font-weight:700; color:#1AAD96; margin-bottom:8px; border-bottom:1px solid #e0f5f1; padding-bottom:5px;">Profile Screen Components</h4>
+      <ul style="margin-left:16px;">
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Avatar:</strong> Gradient circle with first-letter initial</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>User info:</strong> Name (bold) + email (secondary)</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Settings groups:</strong> Labeled sections with bordered card containers</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Setting tiles:</strong> Coloured icon + title + subtitle + arrow/toggle</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Dark mode toggle:</strong> Switch.adaptive, persists via Riverpod provider</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Logout:</strong> Red-tinted destructive action at bottom</li>
+      </ul>
+    </div>
+    <div style="background:#fff; border-radius:14px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+      <h4 style="font-size:10pt; font-weight:700; color:#1AAD96; margin-bottom:8px; border-bottom:1px solid #e0f5f1; padding-bottom:5px;">Bottom Navigation Bar</h4>
+      <ul style="margin-left:16px;">
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>3 tabs:</strong> Home · Practice · Profile</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Active indicator:</strong> Pill highlight behind icon in primaryLight colour</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Icons:</strong> Custom PNG assets filtered to primary / textHint colour</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>App bar:</strong> Screen title (bold) + streak badge + XP badge</li>
+        <li style="font-size:8.5pt; color:#555; margin-bottom:5px;"><strong>Background:</strong> barBackground token (adapts to light/dark)</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /screens-row -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     4. COMPONENT SPECS
+══════════════════════════════════════════════════════ -->
+<div class="section-header">
+  <div class="num">4</div>
+  <h2>Component Specifications</h2>
+  <div class="divider"></div>
+</div>
+
+<div class="spec-grid">
+  <div class="spec-card">
+    <h4>Hero Card (Home)</h4>
+    <ul>
+      <li><strong>Gradient:</strong> primary → #1C9E8C (light), #1E4D45→#14302A (dark)</li>
+      <li><strong>Border radius:</strong> AppRadius.xl (28px)</li>
+      <li><strong>Decorative circles:</strong> Positioned white blobs at 4–8% opacity</li>
+      <li><strong>Continue sub-card:</strong> White card inside, 16px all-round padding</li>
+      <li><strong>Play button:</strong> 48×48px, primary colour, sm radius</li>
+      <li><strong>Shadow:</strong> primary @ 35% opacity, 28px blur, 12px Y offset</li>
+    </ul>
+  </div>
+  <div class="spec-card">
+    <h4>Level Node</h4>
+    <ul>
+      <li><strong>Size:</strong> 72×72px circle</li>
+      <li><strong>Active pulse:</strong> AnimationController 1.6s repeat, ring expands 88→96px</li>
+      <li><strong>START badge:</strong> White pill, absolute above node, bounces with pulse</li>
+      <li><strong>Lock badge:</strong> 26×26px circle, bottom-right corner absolute</li>
+      <li><strong>3D shadow:</strong> fillBottom @ 0px blur, 6px Y (hard base)</li>
+      <li><strong>Stars:</strong> Row of 3 LevelStarIcon, 24px each, gold or outlined</li>
+    </ul>
+  </div>
+  <div class="spec-card">
+    <h4>Choice Pill (Exercise)</h4>
+    <ul>
+      <li><strong>Default:</strong> White bg, 1.5px border, border colour</li>
+      <li><strong>Selected:</strong> primaryLight bg, 2px primary border, blue glow</li>
+      <li><strong>Correct:</strong> easy @ 35% bg, 2.5px easyText border</li>
+      <li><strong>Incorrect:</strong> again @ 35% bg, 2.5px againText border</li>
+      <li><strong>Padding:</strong> 18px horizontal, 16px vertical</li>
+      <li><strong>Kurdish pills:</strong> RTL via KurdishText widget</li>
+    </ul>
+  </div>
+  <div class="spec-card">
+    <h4>Feedback Panel</h4>
+    <ul>
+      <li><strong>Position:</strong> Slides up from bottom with SlideTransition 380ms</li>
+      <li><strong>Top border:</strong> 3px solid (easyText / againText)</li>
+      <li><strong>Icon:</strong> 36×36 circle, border + icon in accent colour</li>
+      <li><strong>Action button:</strong> Full-width, 52px, pill shape, accent fill</li>
+      <li><strong>Elevation:</strong> 8dp shadow below panel</li>
+      <li><strong>Wrong state:</strong> Shows "You'll see this one again soon."</li>
+    </ul>
+  </div>
+  <div class="spec-card">
+    <h4>Spelling Keyboard</h4>
+    <ul>
+      <li><strong>Layout:</strong> 10/9/7-key QWERTY rows + backspace</li>
+      <li><strong>Key sizing:</strong> LayoutBuilder-responsive, clamp 28–52px wide</li>
+      <li><strong>Height:</strong> width × 1.42</li>
+      <li><strong>Highlighted keys:</strong> primary border, primary text, glow shadow</li>
+      <li><strong>Backspace:</strong> 1.35× key width, surface colour, shadow</li>
+      <li><strong>Container:</strong> barBackground, top border, subtle primary glow</li>
+    </ul>
+  </div>
+  <div class="spec-card">
+    <h4>Section Card</h4>
+    <ul>
+      <li><strong>Header bg:</strong> primary (unlocked) / surfaceVariant (locked) / easy@15% (done)</li>
+      <li><strong>Expand animation:</strong> SizeTransition + FadeTransition, 420ms easeOutCubic</li>
+      <li><strong>Progress bar:</strong> 12px height, gold fill (#FFC800)</li>
+      <li><strong>Border:</strong> 2px, primary@30% (unlocked) / easyText@35% (done)</li>
+      <li><strong>Done badge:</strong> "Done" pill, easy@35% bg</li>
+      <li><strong>Snake path:</strong> CustomPaint, 24px stroke, cubic bezier curves</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     5. RESPONSIVE LAYOUT
+══════════════════════════════════════════════════════ -->
+<div class="section-header">
+  <div class="num">5</div>
+  <h2>Responsive Layout</h2>
+  <div class="divider"></div>
+</div>
+
+<table style="width:100%; border-collapse:collapse; font-size:9pt;">
+  <tr style="background:#1AAD96; color:#fff;">
+    <th style="padding:9px 14px; text-align:left;">Breakpoint</th>
+    <th style="padding:9px 14px; text-align:left;">Width</th>
+    <th style="padding:9px 14px; text-align:left;">hPadding</th>
+    <th style="padding:9px 14px; text-align:left;">contentWidth</th>
+    <th style="padding:9px 14px; text-align:left;">Notes</th>
+  </tr>
+  <tr>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">Mobile</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">&lt; 600px</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">16px</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">Full width</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">Primary target — iOS &amp; Android phones</td>
+  </tr>
+  <tr style="background:#f7fdfb;">
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">Tablet</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">600–900px</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">24px</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">560px max</td>
+    <td style="padding:8px 14px; border-bottom:1px solid #e8e8e8;">Content centred with ConstrainedBox</td>
+  </tr>
+  <tr>
+    <td style="padding:8px 14px;">Large Tablet</td>
+    <td style="padding:8px 14px;">&gt; 900px</td>
+    <td style="padding:8px 14px;">32px</td>
+    <td style="padding:8px 14px;">640px max</td>
+    <td style="padding:8px 14px;">Responsive.dart breakpoints via MediaQuery</td>
+  </tr>
+</table>
+
+<p style="font-size:8.5pt; color:#666; margin-top:12px;">All screens use <code>SafeArea</code> for system UI insets and <code>ConstrainedBox(maxWidth: context.contentWidth)</code> to centre content on larger screens.</p>
+
+
+<!-- ══════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════ -->
+<div style="margin-top:40px; padding-top:14px; border-top:2px solid #1AAD96; text-align:center; font-size:8.5pt; color:#aaa;">
+  VocabLearn — UI/UX Design Specification &nbsp;·&nbsp; Version 1.0 &nbsp;·&nbsp; June 2026 &nbsp;·&nbsp; Confidential
+</div>
+
+</body>
+</html>

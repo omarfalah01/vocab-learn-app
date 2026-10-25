@@ -9,7 +9,7 @@ class AppColors {
   static const primary        = Color(0xFF2BAE9E);
   static const primaryLight   = Color(0xFFD4EEE9);
   static const primaryMid     = Color(0xFF8FD4CB);
-  static const background     = Color(0xFFF5F8F7);
+  static const background     = Color(0xFFF3F6F5); // Slightly darker minty-grey
   static const surface        = Color(0xFFFFFFFF);
   static const surfaceVariant = Color(0xFFF0F5F4);
   /// Top/bottom chrome — warm mint tint, not solid white
@@ -175,9 +175,7 @@ extension AppThemeContext on BuildContext {
 
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 
-  /// Lets the shell wavy background show through main tab screens in light mode.
-  Color get tabScaffoldColor =>
-      isDarkMode ? appColors.background : Colors.transparent;
+  Color get tabScaffoldColor => appColors.background;
 }
 
 /// Visible selected/filled states in exercises (choice pills, blank slots, etc.).
@@ -202,9 +200,13 @@ extension AppThemeSelection on AppThemeColors {
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light => _build(AppThemeColors.light, Brightness.light);
+  // Built once, lazily. These were getters, which meant every rebuild of the
+  // root widget reassembled a full ThemeData — including a dozen GoogleFonts
+  // text-style lookups — and handed MaterialApp a new instance, so nothing
+  // downstream could reuse its cached theme-dependent work.
+  static final ThemeData light = _build(AppThemeColors.light, Brightness.light);
 
-  static ThemeData get dark => _build(AppThemeColors.dark, Brightness.dark);
+  static final ThemeData dark = _build(AppThemeColors.dark, Brightness.dark);
 
   static ThemeData _build(AppThemeColors colors, Brightness brightness) {
     final isDark = brightness == Brightness.dark;

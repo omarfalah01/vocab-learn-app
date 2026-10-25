@@ -1,19 +1,28 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
-
 import 'level.dart';
 
-part 'section.freezed.dart';
-part 'section.g.dart';
+/// A course section holding an ordered list of [Level]s.
+class Section {
+  final int id;
+  final String slug;
+  final String title;
+  final int sortOrder;
+  final List<Level> levels;
 
-@freezed
-class Section with _$Section {
-  const factory Section({
-    required int id,
-    required String slug,
-    required String title,
-    required int sortOrder,
-    required List<Level> levels,
-  }) = _Section;
+  const Section({
+    required this.id,
+    required this.slug,
+    required this.title,
+    required this.sortOrder,
+    required this.levels,
+  });
 
-  factory Section.fromJson(Map<String, dynamic> json) => _$SectionFromJson(json);
+  factory Section.fromJson(Map<String, dynamic> json) => Section(
+        id: (json['id'] as num).toInt(),
+        slug: json['slug'] as String,
+        title: json['title'] as String,
+        sortOrder: (json['sortOrder'] as num).toInt(),
+        levels: (json['levels'] as List<dynamic>? ?? const [])
+            .map((e) => Level.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(growable: false),
+      );
 }

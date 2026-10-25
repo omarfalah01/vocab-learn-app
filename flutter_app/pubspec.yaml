@@ -4,7 +4,7 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.2.0 <4.0.0"
+  sdk: ">=3.9.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -15,12 +15,11 @@ dependencies:
   # Routing
   go_router: ^13.2.0
 
-  # Networking
-  dio: ^5.4.0
+  # Backend
+  supabase_flutter: ^2.5.6
 
   # State management
   flutter_riverpod: ^2.4.10
-  riverpod_annotation: ^2.3.3
 
   # Media
   video_player: ^2.8.2
@@ -35,32 +34,39 @@ dependencies:
   cached_network_image: ^3.3.1
   flutter_svg: ^2.0.9
 
-  # Auth / storage
-  flutter_secure_storage: ^9.0.0
+  # Storage
   shared_preferences: ^2.2.2
 
   # Utilities
   intl: ^0.20.2
-  freezed_annotation: ^2.4.1
-  json_annotation: ^4.8.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  build_runner: ^2.4.8
-  freezed: ^2.4.7
-  json_serializable: ^6.7.1
-  riverpod_generator: ^2.3.9
   flutter_lints: ^3.0.0
+
+# No code generation. Models are plain Dart classes and providers are declared
+# directly, so there is no build_runner step: the 2.x freezed/riverpod/
+# json_serializable generators all cap `analyzer <8.0.0`, which cannot parse
+# Dart 3.12 SDK sources, and running them was no longer possible.
+
+# wakelock_plus is a transitive dep of video_player. 1.7.0 fails to compile its
+# Kotlin sources against this project's Android toolchain (unresolved Pigeon
+# message types) — pinned to the last version that builds cleanly here.
+dependency_overrides:
+  wakelock_plus: 1.6.1
 
 flutter:
   uses-material-design: true
   generate: true
 
+  # Images are listed file by file rather than with an `assets/images/`
+  # directory entry: the directory form bundled every file in the folder,
+  # including the unused unscramble.png / unscramble2.png source art, which
+  # added ~13MB of dead weight to the installed app. Add new images here.
   assets:
     - assets/lottie/
     - assets/backgrounds/
-    - assets/images/
     - assets/images/home.png
     - assets/images/practice.png
     - assets/images/user.png
@@ -69,3 +75,4 @@ flutter:
     - assets/images/unscramble3.png
     - assets/images/trueorfalse.png
     - assets/images/star.png
+    - assets/images/streak.png

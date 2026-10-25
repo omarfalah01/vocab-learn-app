@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../models/user.dart';
 import '../services/api_client.dart';
 
-part 'auth_provider.g.dart';
+final authStateProvider =
+    AsyncNotifierProvider<AuthState, User?>(AuthState.new);
 
-@riverpod
-class AuthState extends _$AuthState {
+class AuthState extends AsyncNotifier<User?> {
   @override
   Future<User?> build() async {
     final api = ref.read(apiClientProvider);
@@ -24,15 +23,23 @@ class AuthState extends _$AuthState {
   Future<void> login({required String email, required String password}) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      final auth = await ref.read(apiClientProvider).login(email: email, password: password);
+      final auth = await ref
+          .read(apiClientProvider)
+          .login(email: email, password: password);
       return auth.user;
     });
   }
 
-  Future<void> register({required String name, required String email, required String password}) async {
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      final auth = await ref.read(apiClientProvider).register(name: name, email: email, password: password);
+      final auth = await ref
+          .read(apiClientProvider)
+          .register(name: name, email: email, password: password);
       return auth.user;
     });
   }

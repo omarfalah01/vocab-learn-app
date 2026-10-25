@@ -10,6 +10,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "ts-node prisma/seed.ts",
+    "admin:create": "ts-node scripts/createAdmin.ts",
+    "admin:list": "ts-node scripts/manageAdmins.ts list",
+    "admin:revoke": "ts-node scripts/manageAdmins.ts revoke",
     "db:studio": "prisma studio"
   },
   "dependencies": {

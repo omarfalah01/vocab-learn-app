@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 import type { ReactNode } from 'react';
 import { MediaPicker } from './MediaPicker';
 import { UploadNameDialog } from './UploadNameDialog';
+import { Icon } from './icons';
+import type { IconName } from './icons';
 import type { UploadKind } from '../lib/storage';
 
 // ── Toasts ──────────────────────────────────────────────────────────────────
@@ -34,11 +36,141 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toast-stack">
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.kind}`}>
-            {t.message}
+            <Icon name={t.kind === 'success' ? 'check' : t.kind === 'error' ? 'alert' : 'info'} size={16} />
+            <span>{t.message}</span>
           </div>
         ))}
       </div>
     </ToastContext.Provider>
+  );
+}
+
+// ── Page furniture ──────────────────────────────────────────────────────────
+
+interface PageHeadProps {
+  title: string;
+  sub?: ReactNode;
+  actions?: ReactNode;
+}
+
+export function PageHead({ title, sub, actions }: PageHeadProps) {
+  return (
+    <div className="page-head">
+      <div>
+        <h1 className="page-title">{title}</h1>
+        {sub ? <p className="page-sub">{sub}</p> : null}
+      </div>
+      {actions ? <div className="page-head-actions">{actions}</div> : null}
+    </div>
+  );
+}
+
+interface CardProps {
+  title?: ReactNode;
+  sub?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  as?: 'div' | 'form';
+  onSubmit?: (e: React.FormEvent) => void;
+  className?: string;
+}
+
+/** A titled panel — the one container every page section is built from. */
+export function Card({ title, sub, actions, children, as = 'div', onSubmit, className }: CardProps) {
+  const head =
+    title || sub || actions ? (
+      <div className="card-head">
+        <div>
+          {title ? <h2 className="card-title">{title}</h2> : null}
+          {sub ? <p className="card-sub">{sub}</p> : null}
+        </div>
+        {actions ? <div className="card-actions">{actions}</div> : null}
+      </div>
+    ) : null;
+
+  const classes = `card${className ? ` ${className}` : ''}`;
+
+  if (as === 'form') {
+    return (
+      <form className={classes} onSubmit={onSubmit}>
+        {head}
+        {children}
+      </form>
+    );
+  }
+  return (
+    <div className={classes}>
+      {head}
+      {children}
+    </div>
+  );
+}
+
+/** Numbered heading used by the exercise builder's step-by-step flow. */
+export function StepTitle({ step, children }: { step: number; children: ReactNode }) {
+  return (
+    <>
+      <span className="step-badge">{step}</span>
+      {children}
+    </>
+  );
+}
+
+interface EmptyStateProps {
+  icon?: IconName;
+  title: string;
+  children?: ReactNode;
+  actions?: ReactNode;
+}
+
+export function EmptyState({ icon = 'inbox', title, children, actions }: EmptyStateProps) {
+  return (
+    <div className="empty">
+      <div className="empty-icon">
+        <Icon name={icon} size={21} />
+      </div>
+      <div className="empty-title">{title}</div>
+      {children}
+      {actions ? <div className="empty-actions">{actions}</div> : null}
+    </div>
+  );
+}
+
+export function Alert({
+  kind = 'info',
+  children,
+}: {
+  kind?: 'error' | 'success' | 'info';
+  children: ReactNode;
+}) {
+  return (
+    <div className={`alert alert-${kind}`}>
+      <Icon name={kind === 'success' ? 'check' : kind === 'error' ? 'alert' : 'info'} size={16} />
+      <div className="grow">{children}</div>
+    </div>
+  );
+}
+
+/** Text input with a leading magnifier — used wherever a list needs filtering. */
+export function SearchInput({
+  value,
+  onChange,
+  placeholder = 'Search…',
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="search">
+      <Icon name="search" size={15} />
+      <input
+        className="input"
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
   );
 }
 
@@ -197,13 +329,14 @@ export function ListField({
             onClick={() => remove(i)}
             disabled={values.length <= 1}
             title="Remove row"
+            aria-label="Remove row"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
       ))}
       <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={add}>
-        + Add row
+        <Icon name="plus" size={14} /> Add row
       </button>
     </Field>
   );
@@ -255,15 +388,21 @@ export function FileField({
           onChange={(e) => onChange(e.target.value)}
         />
         {value ? (
-          <button type="button" className="btn btn-ghost btn-icon" onClick={() => onChange('')} title="Clear">
-            ✕
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon"
+            onClick={() => onChange('')}
+            title="Clear"
+            aria-label="Clear file"
+          >
+            <Icon name="close" size={14} />
           </button>
         ) : null}
       </div>
       <div className="row" style={{ marginTop: 8 }}>
         <label htmlFor={inputId} className={`btn btn-sm ${uploading ? '' : 'btn-ghost'}`} style={{ cursor: uploading ? 'default' : 'pointer' }}>
-          {uploading ? <Spinner /> : null}
-          {uploading ? 'Uploading…' : '⬆ Upload file'}
+          {uploading ? <Spinner /> : <Icon name="upload" size={14} />}
+          {uploading ? 'Uploading…' : 'Upload file'}
         </label>
         <input
           id={inputId}
@@ -287,7 +426,7 @@ export function FileField({
         </button>
         {value ? (
           <a href={value} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: 'none' }}>
-            ▶ Preview
+            <Icon name="play" size={12} /> Preview
           </a>
         ) : null}
       </div>
@@ -371,8 +510,9 @@ export function MediaListField({
                 onClick={() => remove(i)}
                 disabled={values.length <= 1}
                 title="Remove row"
+                aria-label="Remove row"
               >
-                ✕
+                <Icon name="close" size={14} />
               </button>
             </div>
             <div className="row" style={{ marginTop: 6, marginLeft: 28 }}>
@@ -381,8 +521,8 @@ export function MediaListField({
                 className={`btn btn-sm ${uploading ? '' : 'btn-ghost'}`}
                 style={{ cursor: uploading ? 'default' : 'pointer' }}
               >
-                {uploading ? <Spinner /> : null}
-                {uploading ? 'Uploading…' : '⬆ Upload file'}
+                {uploading ? <Spinner /> : <Icon name="upload" size={14} />}
+                {uploading ? 'Uploading…' : 'Upload file'}
               </label>
               <input
                 id={inputId}
@@ -406,7 +546,7 @@ export function MediaListField({
               </button>
               {v ? (
                 <a href={v} target="_blank" rel="noreferrer" className="pill" style={{ textDecoration: 'none' }}>
-                  ▶ Preview
+                  <Icon name="play" size={12} /> Preview
                 </a>
               ) : null}
             </div>
@@ -424,7 +564,7 @@ export function MediaListField({
         );
       })}
       <button type="button" className="btn btn-ghost btn-sm" onClick={add}>
-        + Add row
+        <Icon name="plus" size={14} /> Add row
       </button>
       {pendingUpload ? (
         <UploadNameDialog

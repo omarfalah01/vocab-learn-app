@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VocabLearn — Project Proposal</title>
+<style>
+  /* ── Page setup (Word-friendly) ── */
+  @page { size: A4; margin: 2.54cm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.6;
+    color: #1a1a1a;
+    max-width: 21cm;
+    margin: 0 auto;
+    padding: 2cm 2.5cm;
+    background: #fff;
+  }
+
+  /* ── Cover header ── */
+  .cover {
+    text-align: center;
+    padding: 40px 0 32px;
+    border-bottom: 3px solid #1AAD96;
+    margin-bottom: 36px;
+  }
+  .cover .logo-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, #1AAD96, #14907E);
+    color: #fff;
+    font-size: 28pt;
+    font-weight: 900;
+    letter-spacing: -1px;
+    padding: 12px 32px;
+    border-radius: 50px;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 24pt;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 6px;
+  }
+  .cover .subtitle {
+    font-size: 13pt;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .cover .meta-table {
+    display: inline-block;
+    text-align: left;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 340px;
+  }
+  .cover .meta-table tr td {
+    padding: 7px 16px;
+    font-size: 10pt;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .cover .meta-table tr:last-child td { border-bottom: none; }
+  .cover .meta-table td:first-child { font-weight: 700; color: #444; width: 130px; }
+  .cover .meta-table td:last-child { color: #1AAD96; font-weight: 600; }
+
+  /* ── Section headings ── */
+  h2 {
+    font-size: 15pt;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #1AAD96, #14907E);
+    padding: 9px 18px;
+    border-radius: 6px;
+    margin: 32px 0 14px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 12pt;
+    font-weight: 700;
+    color: #1AAD96;
+    margin: 20px 0 8px;
+    border-left: 4px solid #1AAD96;
+    padding-left: 10px;
+  }
+
+  /* ── Body text ── */
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 12px 24px; }
+  li { margin-bottom: 5px; }
+
+  /* ── Info boxes ── */
+  .info-box {
+    background: #f0faf8;
+    border: 1px solid #b2e4dc;
+    border-left: 4px solid #1AAD96;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .warning-box {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-left: 4px solid #f59e0b;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+
+  /* ── Feature grid ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .feature-card {
+    border: 1px solid #e0f5f1;
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #f9fdfc;
+  }
+  .feature-card .icon { font-size: 18pt; margin-bottom: 6px; }
+  .feature-card h4 { font-size: 11pt; font-weight: 700; color: #14907E; margin-bottom: 4px; }
+  .feature-card p { font-size: 10pt; color: #555; margin: 0; }
+
+  /* ── Tech stack table ── */
+  table.tech {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 10.5pt;
+  }
+  table.tech th {
+    background: #1AAD96;
+    color: #fff;
+    font-weight: 700;
+    padding: 9px 14px;
+    text-align: left;
+  }
+  table.tech td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #e8e8e8;
+  }
+  table.tech tr:nth-child(even) td { background: #f7fdfb; }
+  table.tech td:first-child { font-weight: 600; color: #333; }
+
+  /* ── Timeline ── */
+  .timeline { margin: 14px 0; }
+  .phase {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .phase-badge {
+    min-width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #1AAD96, #14907E);
+    color: #fff;
+    font-weight: 900;
+    font-size: 13pt;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .phase-body h4 { font-size: 11pt; font-weight: 700; color: #1a1a1a; margin-bottom: 3px; }
+  .phase-body .duration { font-size: 9.5pt; color: #1AAD96; font-weight: 600; margin-bottom: 4px; }
+  .phase-body p { font-size: 10pt; color: #555; margin: 0; }
+
+  /* ── Metric pills ── */
+  .metrics { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .metric {
+    background: linear-gradient(135deg, #1AAD96, #14907E);
+    color: #fff;
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-size: 10pt;
+    font-weight: 700;
+  }
+
+  /* ── Signature block ── */
+  .signature-block {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .sig-line { border-top: 1px solid #333; padding-top: 6px; margin-top: 50px; font-size: 9pt; color: #555; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 36px;
+    padding-top: 12px;
+    border-top: 2px solid #1AAD96;
+    text-align: center;
+    font-size: 9pt;
+    color: #888;
+  }
+
+  /* ── Print ── */
+  @media print {
+    body { padding: 0; }
+    h2 { page-break-before: auto; }
+    .feature-grid { page-break-inside: avoid; }
+    .phase { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     COVER
+══════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="logo-pill">VocabLearn</div>
+  <h1>Project Proposal</h1>
+  <p class="subtitle">CEFR-Aligned English–Kurdish (Sorani) Vocabulary Learning Mobile Application</p>
+  <table class="meta-table">
+    <tr><td>Prepared By</td><td>Development Team</td></tr>
+    <tr><td>Date</td><td>June 20, 2026</td></tr>
+    <tr><td>Version</td><td>1.0</td></tr>
+    <tr><td>Platform</td><td>Flutter (iOS &amp; Android)</td></tr>
+    <tr><td>Status</td><td>In Active Development</td></tr>
+  </table>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     1. EXECUTIVE SUMMARY
+══════════════════════════════════════════════════════ -->
+<h2>1. Executive Summary</h2>
+
+<p>
+  VocabLearn is a cross-platform mobile application built with Flutter that enables Kurdish (Sorani) speakers to learn English vocabulary through a structured, gamified curriculum aligned with the Common European Framework of Reference for Languages (CEFR). The app delivers bite-sized lessons, interactive exercises, spaced-repetition review sessions, and real-time progress tracking — all within a polished, accessible UI that supports both light and dark modes.
+</p>
+
+<div class="info-box">
+  <strong>Key Value Proposition:</strong> No existing product combines CEFR-structured English vocabulary instruction with native Sorani Kurdish (Central Kurdish) translations, audio pronunciation, and a modern gamified learning loop tailored for Kurdish learners.
+</div>
+
+<p>
+  The application is already in active development, with a functioning Flutter frontend connected to a backend API. Core screens — authentication, home path, lesson flow, exercise engine, review puzzles, and profile management — are implemented and operational.
+</p>
+
+
+<!-- ══════════════════════════════════════════════════════
+     2. PROBLEM STATEMENT
+══════════════════════════════════════════════════════ -->
+<h2>2. Problem Statement</h2>
+
+<p>
+  The Kurdish-speaking population (estimated 30–40 million worldwide) faces a significant gap in quality English-language learning resources in their native tongue. Existing mainstream language-learning applications such as Duolingo, Babbel, and Busuu do not offer Kurdish (Sorani) as an interface or instruction language, forcing Kurdish learners to study English through a second language they may not fully command — typically Arabic or Persian.
+</p>
+
+<h3>Core Challenges</h3>
+<ul>
+  <li><strong>No native-language scaffolding:</strong> Learners must first understand Arabic or Persian instructions before accessing English content.</li>
+  <li><strong>Lack of CEFR alignment:</strong> Available Kurdish-language resources are informal and unstructured, with no alignment to internationally recognised proficiency levels.</li>
+  <li><strong>Low engagement:</strong> Text-heavy, static learning tools lead to low retention and high dropout rates.</li>
+  <li><strong>No multimedia support:</strong> Existing solutions rarely include audio pronunciation or video demonstrations for Kurdish speakers.</li>
+  <li><strong>Right-to-left (RTL) rendering:</strong> Sorani Kurdish uses a modified Arabic script requiring RTL text handling that most apps do not support natively.</li>
+</ul>
+
+
+<!-- ══════════════════════════════════════════════════════
+     3. PROJECT OBJECTIVES
+══════════════════════════════════════════════════════ -->
+<h2>3. Project Objectives</h2>
+
+<ol>
+  <li>Deliver a structured, CEFR-aligned (A1 → C2) English vocabulary curriculum with Sorani Kurdish translations and phonetic transcriptions.</li>
+  <li>Implement a gamified progression system (sections → levels → exercises → stars) that motivates daily learning habits.</li>
+  <li>Provide multimedia-rich word cards featuring audio pronunciation clips and optional video demonstrations.</li>
+  <li>Integrate a spaced-repetition review engine that schedules words for revisit at optimal intervals.</li>
+  <li>Support English and Sorani Kurdish as full UI languages with correct RTL rendering for Kurdish text.</li>
+  <li>Offer multiple exercise types (multiple-choice, true/false, spelling, word matching, sentence puzzles) to reinforce vocabulary through varied practice.</li>
+  <li>Track learner progress (XP, streaks, star ratings per level) and expose an admin panel for content management.</li>
+</ol>
+
+
+<!-- ══════════════════════════════════════════════════════
+     4. SCOPE OF WORK
+══════════════════════════════════════════════════════ -->
+<h2>4. Scope of Work</h2>
+
+<h3>4.1 In Scope</h3>
+
+<div class="feature-grid">
+  <div class="feature-card">
+    <div class="icon">🏠</div>
+    <h4>Home Learning Path</h4>
+    <p>Zigzag level map with section cards, progress bars, star ratings, and animated "START" pulses for the active level.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">📖</div>
+    <h4>Lesson Engine</h4>
+    <p>Multimedia word cards showing English, Kurdish, phonetic, part-of-speech, example sentences, images, video, and audio.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">🧩</div>
+    <h4>Exercise System</h4>
+    <p>Six exercise types: pick-English, pick-Kurdish, true/false, spell-the-word, sentence puzzle, and word match.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">🔁</div>
+    <h4>Spaced-Repetition Review</h4>
+    <p>Practice hub with puzzle cards filtered by due vocabulary, supporting multiple review puzzle types.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">👤</div>
+    <h4>User Authentication</h4>
+    <p>Secure login/register flow with JWT token persistence, auto-login on restart, and protected routes.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">🌙</div>
+    <h4>Theme &amp; Localisation</h4>
+    <p>System-aware light/dark mode toggle, full English and Sorani Kurdish (ckb) localisation with RTL text support.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">📊</div>
+    <h4>Progress Tracking</h4>
+    <p>XP accumulation, daily streaks displayed in the app bar, per-level star ratings (1–3 stars based on performance).</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">🛠</div>
+    <h4>Admin Panel</h4>
+    <p>In-app data management screen for creating and editing sections, levels, words, and exercise content.</p>
+  </div>
+</div>
+
+<h3>4.2 Out of Scope (Phase 1)</h3>
+<ul>
+  <li>Social/community features (leaderboards, friend challenges)</li>
+  <li>Offline-first mode (full local caching)</li>
+  <li>Speaking/pronunciation assessment (voice input)</li>
+  <li>Web and desktop builds</li>
+  <li>Payment or subscription model</li>
+</ul>
+
+
+<!-- ══════════════════════════════════════════════════════
+     5. TECHNICAL ARCHITECTURE
+══════════════════════════════════════════════════════ -->
+<h2>5. Technical Architecture</h2>
+
+<h3>5.1 Technology Stack</h3>
+<table class="tech">
+  <tr>
+    <th>Layer</th>
+    <th>Technology</th>
+    <th>Purpose</th>
+  </tr>
+  <tr>
+    <td>UI Framework</td>
+    <td>Flutter (Dart)</td>
+    <td>Cross-platform iOS &amp; Android from single codebase</td>
+  </tr>
+  <tr>
+    <td>State Management</td>
+    <td>Riverpod (flutter_riverpod)</td>
+    <td>Reactive, testable provider-based state</td>
+  </tr>
+  <tr>
+    <td>Navigation</td>
+    <td>GoRouter</td>
+    <td>Declarative routing with auth guards and deep links</td>
+  </tr>
+  <tr>
+    <td>Data Models</td>
+    <td>Freezed + JSON Serializable</td>
+    <td>Immutable model classes with auto-generated serialisation</td>
+  </tr>
+  <tr>
+    <td>Audio Playback</td>
+    <td>audioplayers</td>
+    <td>Word pronunciation clips (URL source)</td>
+  </tr>
+  <tr>
+    <td>Video Playback</td>
+    <td>video_player + chewie</td>
+    <td>Vocabulary demonstration videos with controls</td>
+  </tr>
+  <tr>
+    <td>Localisation</td>
+    <td>flutter_localizations + ARB</td>
+    <td>English (en) and Sorani Kurdish (ckb) UI strings</td>
+  </tr>
+  <tr>
+    <td>Backend API</td>
+    <td>REST (ApiClient)</td>
+    <td>Authentication, content delivery, progress sync</td>
+  </tr>
+  <tr>
+    <td>Theming</td>
+    <td>MaterialApp ThemeData</td>
+    <td>Light/dark mode with custom colour tokens</td>
+  </tr>
+</table>
+
+<h3>5.2 Application Architecture</h3>
+<p>The app follows a clean layered architecture:</p>
+<ul>
+  <li><strong>Presentation Layer:</strong> Flutter screens and widgets under <code>lib/screens/</code> and <code>lib/widgets/</code></li>
+  <li><strong>State/Logic Layer:</strong> Riverpod providers under <code>lib/providers/</code> — each provider manages one domain (auth, lesson session, levels, review, theme)</li>
+  <li><strong>Data Layer:</strong> Freezed model classes under <code>lib/models/</code> with JSON serialisation; <code>ApiClient</code> handles all HTTP communication</li>
+  <li><strong>Routing:</strong> Centralised GoRouter with auth-based redirects</li>
+</ul>
+
+<h3>5.3 Key Data Models</h3>
+<ul>
+  <li><strong>Word:</strong> id, levelId, englishText, kurdishText, phonetic, partOfSpeech, englishExample, kurdishExample, mediaType (video/image/none), videoUrl, audioUrl</li>
+  <li><strong>Level:</strong> id, sectionId, code (e.g. "A1"), name, sortOrder, stars (0–3), word count</li>
+  <li><strong>Section:</strong> id, title, sortOrder, list of Levels</li>
+  <li><strong>Exercise:</strong> type, prompt fields, answer fields, distractor options, media references</li>
+  <li><strong>User:</strong> id, name, email, xp, streak, currentLevelId</li>
+</ul>
+
+
+<!-- ══════════════════════════════════════════════════════
+     6. FEATURES IN DETAIL
+══════════════════════════════════════════════════════ -->
+<h2>6. Features in Detail</h2>
+
+<h3>6.1 Gamified Learning Path</h3>
+<p>
+  The home screen presents a zigzag "snake path" of level nodes across multiple sections. Each section has a themed header (with icon, progress bar, and "Done" badge when completed). Level nodes display the CEFR code and name, and animate with a pulsing ring and floating "START" label for the active level. Completed levels show 1–3 gold stars earned by the learner. Locked levels are dimmed with a lock badge and unlock sequentially as the learner progresses.
+</p>
+
+<h3>6.2 Exercise Lesson Engine</h3>
+<p>
+  When a learner taps a level, a session queue is built from the level's words. The engine cycles through exercises, showing a top progress bar and correct/incorrect feedback panels with animated slide-up transitions. Exercise types include:
+</p>
+<ul>
+  <li><strong>Watch the video / Listen:</strong> Auto-playing media with replay control, then select the matching English or Kurdish word</li>
+  <li><strong>Pick the English / Kurdish meaning:</strong> Four-choice multiple-choice with tappable pills</li>
+  <li><strong>True or False:</strong> Statement verification with large binary choice</li>
+  <li><strong>Spell the word:</strong> On-screen QWERTY keyboard with highlighted hint letters; learner types the answer character by character</li>
+  <li><strong>Word match:</strong> Drag-and-drop card pairing between English and Kurdish columns</li>
+  <li><strong>Sentence puzzle:</strong> Arrange scrambled word tokens into the correct sentence order</li>
+</ul>
+<p>
+  Upon session completion, the learner is taken to a celebration screen showing XP earned and stars achieved, which are posted to the backend.
+</p>
+
+<h3>6.3 Spaced-Repetition Review (Practice Hub)</h3>
+<p>
+  The Practice tab presents themed puzzle cards (with gradient backgrounds and illustration art) for each available puzzle type. Word counts are shown per card and cards are enabled/disabled based on whether the learner has completed relevant lesson vocabulary. Tapping a card launches a focused review session for that puzzle type using due vocabulary.
+</p>
+
+<h3>6.4 Progress &amp; Gamification</h3>
+<ul>
+  <li><strong>XP:</strong> Earned on level completion, displayed in the app bar as a running total</li>
+  <li><strong>Streak:</strong> Daily login/practice streak shown with a fire icon in the app bar; bottom sheet details on tap</li>
+  <li><strong>Star Ratings:</strong> 1–3 stars per level based on accuracy; displayed on the level node and persisted to the backend</li>
+  <li><strong>Section progress bars:</strong> Real-time visual fill showing how many levels in a section are completed</li>
+</ul>
+
+<h3>6.5 Localisation &amp; Accessibility</h3>
+<p>
+  The app ships with full English (en) and Sorani Kurdish (ckb) UI string localisation. Kurdish text is rendered using a dedicated <code>KurdishText</code> widget that ensures correct RTL directionality and font rendering for the modified Arabic script. Dark mode is user-togglable and persists across sessions.
+</p>
+
+
+<!-- ══════════════════════════════════════════════════════
+     7. DEVELOPMENT TIMELINE
+══════════════════════════════════════════════════════ -->
+<h2>7. Development Timeline</h2>
+
+<div class="timeline">
+  <div class="phase">
+    <div class="phase-badge">1</div>
+    <div class="phase-body">
+      <h4>Foundation &amp; Core Infrastructure</h4>
+      <div class="duration">Completed — Sprint 1–2</div>
+      <p>Project scaffold, Flutter setup, Riverpod state management, GoRouter navigation, authentication flow (login/register/token persistence), API client, data models (Freezed), theme system (light/dark), localisation (en + ckb).</p>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="phase-badge">2</div>
+    <div class="phase-body">
+      <h4>Home Path &amp; Lesson Content Display</h4>
+      <div class="duration">Completed — Sprint 3–4</div>
+      <p>Section cards with zigzag level path, progress tracking, level node animations (pulse, START badge, lock state), lesson word-card screen with audio/video playback, example sentences, and Kurdish translation display.</p>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="phase-badge">3</div>
+    <div class="phase-body">
+      <h4>Exercise Engine &amp; Gamification</h4>
+      <div class="duration">Completed — Sprint 5–6</div>
+      <p>All six exercise types, ExerciseShell feedback system, on-screen QWERTY keyboard, session queue logic, lesson completion screen with XP &amp; star calculation, progress posting to backend, star display on level nodes.</p>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="phase-badge">4</div>
+    <div class="phase-body">
+      <h4>Practice Hub &amp; Review System</h4>
+      <div class="duration">Completed — Sprint 7</div>
+      <p>Spaced-repetition review screen with puzzle card grid, due-word filtering, review session screen, multiple puzzle type implementations, admin data management screen.</p>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="phase-badge">5</div>
+    <div class="phase-body">
+      <h4>Polish, Testing &amp; Launch Preparation</h4>
+      <div class="duration">Upcoming — Sprint 8–9</div>
+      <p>UI polish and animation refinements, widget and integration testing, performance profiling, App Store and Google Play submission preparation, beta testing with Kurdish learners, content population across all CEFR levels.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     8. SUCCESS METRICS
+══════════════════════════════════════════════════════ -->
+<h2>8. Success Metrics</h2>
+
+<div class="metrics">
+  <div class="metric">≥ 7-day avg. streak</div>
+  <div class="metric">≥ 70% lesson completion rate</div>
+  <div class="metric">&lt; 2s screen load time</div>
+  <div class="metric">≥ 4.2★ app store rating</div>
+  <div class="metric">≥ 500 active users (Month 3)</div>
+  <div class="metric">≥ 80% exercise accuracy (A1–A2)</div>
+</div>
+
+<h3>Learning Outcomes</h3>
+<ul>
+  <li>Learners completing A1 section recognise and correctly spell 100 core English words with Kurdish meaning retention</li>
+  <li>Learners who maintain a 7-day streak show ≥ 60% improvement in review session accuracy vs. day 1</li>
+  <li>Star ratings correlate with self-reported confidence improvement (validated via in-app pulse survey)</li>
+</ul>
+
+
+<!-- ══════════════════════════════════════════════════════
+     9. RISKS & MITIGATIONS
+══════════════════════════════════════════════════════ -->
+<h2>9. Risks &amp; Mitigations</h2>
+
+<table class="tech">
+  <tr>
+    <th>Risk</th>
+    <th>Likelihood</th>
+    <th>Impact</th>
+    <th>Mitigation</th>
+  </tr>
+  <tr>
+    <td>Backend API downtime</td>
+    <td>Medium</td>
+    <td>High</td>
+    <td>Implement local caching for completed lesson data; graceful offline error states</td>
+  </tr>
+  <tr>
+    <td>RTL rendering bugs on specific devices</td>
+    <td>Medium</td>
+    <td>Medium</td>
+    <td>KurdishText widget abstracts directionality; test on physical Kurdish-locale devices</td>
+  </tr>
+  <tr>
+    <td>Audio/video URL failures</td>
+    <td>Low</td>
+    <td>Medium</td>
+    <td>Fallback placeholder UI; exercises degrade gracefully without media</td>
+  </tr>
+  <tr>
+    <td>Content quality (Kurdish translations)</td>
+    <td>Medium</td>
+    <td>High</td>
+    <td>Native-speaker review of all Kurdish content before each section goes live</td>
+  </tr>
+  <tr>
+    <td>Low user retention</td>
+    <td>Medium</td>
+    <td>High</td>
+    <td>Streak system, XP rewards, push notification reminders (Phase 2), daily goal feature</td>
+  </tr>
+</table>
+
+
+<!-- ══════════════════════════════════════════════════════
+     10. CONCLUSION
+══════════════════════════════════════════════════════ -->
+<h2>10. Conclusion</h2>
+
+<p>
+  VocabLearn addresses a clear and underserved need: Kurdish (Sorani) speakers have no high-quality, structured, and gamified English vocabulary learning application in their native language. By combining CEFR-aligned curriculum design, modern Flutter engineering, multimedia word cards, and a gamification loop proven effective by leading language apps — adapted specifically for the Kurdish learning context — VocabLearn is positioned to become the definitive English learning tool for Sorani Kurdish speakers globally.
+</p>
+
+<p>
+  The foundation is already built. With active development progressing through Phase 5, the project is on track for a public launch following content population and beta testing. The technical architecture is scalable, the UI is polished, and the learning model is evidence-based.
+</p>
+
+<div class="info-box">
+  <strong>Next Step:</strong> Approval of this proposal will enable the team to proceed with Phase 5 — UI polish, beta testing with Kurdish learners, content population across all CEFR levels, and App Store submission preparation.
+</div>
+
+
+<!-- ── Signatures ── -->
+<div class="signature-block">
+  <div>
+    <p><strong>Prepared by:</strong></p>
+    <div class="sig-line">Development Lead &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date</div>
+  </div>
+  <div>
+    <p><strong>Approved by:</strong></p>
+    <div class="sig-line">Project Stakeholder &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date</div>
+  </div>
+</div>
+
+<div class="footer">
+  VocabLearn — CEFR English–Kurdish Vocabulary App &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; Version 1.0 &nbsp;|&nbsp; June 2026
+</div>
+
+</body>
+</html>

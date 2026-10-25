@@ -30,7 +30,9 @@ class LevelCard extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: isUnlocked ? color.withOpacity(0.15) : Colors.grey.withOpacity(0.1),
+                  color: isUnlocked
+                      ? color.withValues(alpha: 0.15)
+                      : Colors.grey.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,

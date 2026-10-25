@@ -48,7 +48,7 @@ class ResponsiveScaffold extends StatelessWidget {
 
     // Tablet / desktop: centre in a phone-width column
     return Scaffold(
-      backgroundColor: backgroundColor?.withOpacity(0.6) ?? Colors.grey.shade200,
+      backgroundColor: backgroundColor?.withValues(alpha: 0.6) ?? Colors.grey.shade200,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: kMobile),

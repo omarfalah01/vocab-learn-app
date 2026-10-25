@@ -35,6 +35,20 @@ int asInt(dynamic value, {int fallback = 0}) {
   return int.tryParse('$value') ?? fallback;
 }
 
+// Built once: `transitionBuilder` is invoked on every frame of the check/
+// feedback swap, and a CurvedAnimation made there leaks a listener per frame.
+final Animatable<Offset> _bottomPanelSlide = Tween<Offset>(
+  begin: const Offset(0, 1),
+  end: Offset.zero,
+).chain(CurveTween(curve: Curves.easeOutCubic));
+
+Widget _slideUpFromBottom(Widget child, Animation<double> animation) {
+  return SlideTransition(
+    position: animation.drive(_bottomPanelSlide),
+    child: child,
+  );
+}
+
 /// Standard layout for an exercise: scrollable content + Check, or feedback panel.
 class ExerciseShell extends StatelessWidget {
   final Widget child;
@@ -42,6 +56,7 @@ class ExerciseShell extends StatelessWidget {
   final bool primaryEnabled;
   final ExerciseFeedback? feedback;
   final VoidCallback? onPrimary;
+
   /// Pinned above the check button (e.g. on-screen spelling keyboard).
   final Widget? pinnedBottom;
 
@@ -81,20 +96,7 @@ class ExerciseShell extends StatelessWidget {
                 ],
               );
             },
-            transitionBuilder: (child, animation) {
-              final curved = CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOutCubic,
-                reverseCurve: Curves.easeInCubic,
-              );
-              return SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 1),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              );
-            },
+            transitionBuilder: _slideUpFromBottom,
             child: feedback != null
                 ? ExerciseFeedbackPanel(
                     key: ValueKey(feedback),
@@ -138,7 +140,9 @@ class _ExerciseCheckButton extends StatelessWidget {
           child: FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
-              disabledBackgroundColor: AppColors.primaryMid.withValues(alpha: 0.45),
+              disabledBackgroundColor: AppColors.primaryMid.withValues(
+                alpha: 0.45,
+              ),
               disabledForegroundColor: Colors.white.withValues(alpha: 0.7),
               foregroundColor: Colors.white,
               elevation: 0,
@@ -149,7 +153,11 @@ class _ExerciseCheckButton extends StatelessWidget {
             onPressed: enabled ? onPressed : null,
             child: Text(
               label,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, letterSpacing: 0.3),
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+                letterSpacing: 0.3,
+              ),
             ),
           ),
         ),
@@ -227,29 +235,36 @@ class ExerciseFeedbackPanel extends StatelessWidget {
                   Text(
                     'You\'ll see this one again soon.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 18),
                 SizedBox(
                   height: 52,
                   child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                    ).copyWith(
-                      overlayColor: WidgetStateProperty.all(accentSoft.withValues(alpha: 0.35)),
-                    ),
+                    style:
+                        FilledButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                        ).copyWith(
+                          overlayColor: WidgetStateProperty.all(
+                            accentSoft.withValues(alpha: 0.35),
+                          ),
+                        ),
                     onPressed: onAction,
                     child: Text(
                       correct ? 'Next' : 'Continue',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, letterSpacing: 0.3),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        letterSpacing: 0.3,
+                      ),
                     ),
                   ),
                 ),
@@ -290,16 +305,18 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     if (url == null || url.isEmpty) return;
 
     _vpc = VideoPlayerController.networkUrl(Uri.parse(url))
-      ..initialize().then((_) {
-        if (!mounted) return;
-        _vpc!
-          ..setLooping(false)
-          ..addListener(_onPlaybackTick)
-          ..play();
-        setState(() => _initialized = true);
-      }).catchError((_) {
-        if (mounted) setState(() => _initialized = false);
-      });
+      ..initialize()
+          .then((_) {
+            if (!mounted) return;
+            _vpc!
+              ..setLooping(false)
+              ..addListener(_onPlaybackTick)
+              ..play();
+            setState(() => _initialized = true);
+          })
+          .catchError((_) {
+            if (mounted) setState(() => _initialized = false);
+          });
   }
 
   void _onPlaybackTick() {
@@ -367,10 +384,16 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
             )
           else if (widget.url == null || widget.url!.isEmpty)
             const Center(
-              child: Icon(Icons.videocam_off_outlined, size: 40, color: AppColors.primaryMid),
+              child: Icon(
+                Icons.videocam_off_outlined,
+                size: 40,
+                color: AppColors.primaryMid,
+              ),
             )
           else
-            const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+            const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
           if (_ended)
             Center(
               child: Material(
@@ -509,7 +532,11 @@ class _ExerciseAudioState extends State<ExerciseAudio> {
           if (_loading)
             const CircularProgressIndicator(color: AppColors.primary)
           else if (_failed || widget.url == null || widget.url!.isEmpty)
-            const Icon(Icons.volume_off_outlined, size: 44, color: AppColors.primaryMid)
+            const Icon(
+              Icons.volume_off_outlined,
+              size: 44,
+              color: AppColors.primaryMid,
+            )
           else ...[
             Icon(
               _playing ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
@@ -522,9 +549,9 @@ class _ExerciseAudioState extends State<ExerciseAudio> {
                 child: Text(
                   'Playing…',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
           ],
@@ -600,42 +627,57 @@ class ChoicePill extends StatelessWidget {
       borderWidth = 2;
     }
 
-    final shell = Opacity(
-      opacity: used ? 0.35 : 1,
-      child: Material(
-        color: bg,
+    // Fade "used" pills by baking alpha into the colors instead of an Opacity
+    // layer, which would composite the whole pill subtree offscreen.
+    if (used) {
+      bg = bg.withValues(alpha: bg.a * 0.35);
+      border = border.withValues(alpha: border.a * 0.35);
+      fg = fg.withValues(alpha: fg.a * 0.35);
+    }
+
+    final shell = Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: used ? null : onTap,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: border, width: borderWidth),
-              boxShadow: selected && feedback == null
-                  ? [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.2),
-                        blurRadius: 0,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
-            ),
-            child: kurdishLabel
-                ? KurdishText(
-                    kurdishText: label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: fg, height: 1.25),
-                  )
-                : Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: fg, height: 1.25),
-                  ),
+        onTap: used ? null : onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: border, width: borderWidth),
+            boxShadow: selected && feedback == null
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.2),
+                      blurRadius: 0,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
           ),
+          child: kurdishLabel
+              ? KurdishText(
+                  kurdishText: label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                    height: 1.25,
+                  ),
+                )
+              : Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                    height: 1.25,
+                  ),
+                ),
         ),
       ),
     );
@@ -688,7 +730,11 @@ class ExerciseSpellingKeyboard extends StatelessWidget {
         final row1 = (available - 9 * gap) / 10;
         final row2 = (available - 8 * gap) / 9.45; // 0.45-key indent + 9 keys
         final row3 = (available - 7 * gap) / (7 + backspaceRatio + 0.2);
-        final keyWidth = [row1, row2, row3].reduce((a, b) => a < b ? a : b).clamp(28.0, 52.0);
+        final keyWidth = [
+          row1,
+          row2,
+          row3,
+        ].reduce((a, b) => a < b ? a : b).clamp(28.0, 52.0);
         final keyHeight = keyWidth * 1.42;
         final fontSize = (keyWidth * 0.58).clamp(15.0, 22.0);
         final backspaceWidth = keyWidth * backspaceRatio;
@@ -705,7 +751,7 @@ class ExerciseSpellingKeyboard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < letters.length; i++) ...[
-                  if (i > 0) SizedBox(width: gap),
+                  if (i > 0) const SizedBox(width: gap),
                   _KeyTile(
                     label: letters[i],
                     highlighted: (highlightRemaining[letters[i]] ?? 0) > 0,
@@ -717,7 +763,7 @@ class ExerciseSpellingKeyboard extends StatelessWidget {
                   ),
                 ],
                 if (showBackspace) ...[
-                  SizedBox(width: gap),
+                  const SizedBox(width: gap),
                   _BackspaceTile(
                     enabled: enabled && onBackspace != null,
                     width: backspaceWidth,
@@ -732,7 +778,12 @@ class ExerciseSpellingKeyboard extends StatelessWidget {
 
         return Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 6 + MediaQuery.paddingOf(context).bottom * 0.15),
+          padding: EdgeInsets.fromLTRB(
+            hPad,
+            10,
+            hPad,
+            6 + MediaQuery.paddingOf(context).bottom * 0.15,
+          ),
           decoration: BoxDecoration(
             color: colors.barBackground,
             border: Border(top: BorderSide(color: colors.barBorder)),
@@ -748,9 +799,9 @@ class ExerciseSpellingKeyboard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               buildRow(_rows[0]),
-              SizedBox(height: gap + 1),
+              const SizedBox(height: gap + 1),
               buildRow(_rows[1], indent: keyWidth * 0.45),
-              SizedBox(height: gap + 1),
+              const SizedBox(height: gap + 1),
               buildRow(_rows[2], indent: keyWidth * 0.2, showBackspace: true),
             ],
           ),
@@ -901,10 +952,10 @@ class CorrectRevealText extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.displaySmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.5,
-              color: AppColors.easyText,
-            ),
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.5,
+          color: AppColors.easyText,
+        ),
       ),
     );
   }
@@ -921,7 +972,9 @@ class ExercisePrompt extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        style: Theme.of(
+          context,
+        ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }

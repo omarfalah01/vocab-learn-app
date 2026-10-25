@@ -95,13 +95,20 @@ class _UnscramblePuzzleState extends State<UnscramblePuzzle> {
   final _controller = TextEditingController();
   bool _checked = false;
   bool? _correct;
+  bool _hasText = false;
 
   @override
   void initState() {
     super.initState();
     final letters = widget.word.englishText.split('')..shuffle(Random());
     _scrambled = letters.join().toUpperCase();
-    _controller.addListener(() => setState(() {}));
+    // Only rebuild when the empty/non-empty state flips, not on every keystroke.
+    _controller.addListener(() {
+      final hasText = _controller.text.trim().isNotEmpty;
+      if (hasText != _hasText) {
+        setState(() => _hasText = hasText);
+      }
+    });
   }
 
   @override
@@ -130,7 +137,7 @@ class _UnscramblePuzzleState extends State<UnscramblePuzzle> {
 
     return PuzzleBodyLayout(
       actionLabel: _checked ? 'Continue' : 'Check',
-      actionEnabled: _checked || _controller.text.trim().isNotEmpty,
+      actionEnabled: _checked || _hasText,
       onAction: _check,
       children: [
         Text(

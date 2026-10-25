@@ -81,19 +81,6 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        _SettingsGroup(
-                          title: 'Developer',
-                          children: [
-                            _SettingTile(
-                              icon: Icons.edit_note_rounded,
-                              iconTint: const Color(0xFF9B59B6),
-                              title: 'Add lesson data',
-                              subtitle: 'Create sections, levels & exercises',
-                              onTap: () => context.push('/admin/data'),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: AppSpacing.lg),
                         const _LogoutButton(),
                       ],

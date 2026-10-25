@@ -1,27 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import 'streak_bottom_sheet.dart';
 
 /// Shared top bar for Home, Review, and Profile.
-class AppPageAppBar extends StatelessWidget implements PreferredSizeWidget {
+///
+/// Reads streak/XP itself rather than taking them as arguments: earning XP then
+/// only rebuilds this bar, instead of the whole navigation shell (background
+/// pattern, bottom nav and the current tab) that would otherwise be watching.
+class AppPageAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final String title;
-  final int? streak;
-  final int? xp;
 
   const AppPageAppBar({
     super.key,
     required this.title,
-    this.streak,
-    this.xp,
   });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
+    final streak = ref.watch(
+        authStateProvider.select((s) => s.valueOrNull?.streak));
+    final xp = ref.watch(authStateProvider.select((s) => s.valueOrNull?.xp));
     return AppBar(
       backgroundColor: colors.barBackground,
       surfaceTintColor: Colors.transparent,
@@ -37,10 +42,10 @@ class AppPageAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
       ),
       actions: [
-        if (xp != null) _XpChip(xp: xp!),
+        if (xp != null) _XpChip(xp: xp),
         if (streak != null) ...[
           const SizedBox(width: 4),
-          _StreakChip(streak: streak!),
+          _StreakChip(streak: streak),
         ],
         const SizedBox(width: 8),
       ],
@@ -116,7 +121,13 @@ class _StreakChip extends StatelessWidget {
                     ),
               ),
               const SizedBox(width: 4),
-              Image.asset(kStreakAsset, width: 26, height: 26),
+              Image.asset(
+                kStreakAsset,
+                width: 26,
+                height: 26,
+                cacheWidth:
+                    (26 * MediaQuery.devicePixelRatioOf(context)).round(),
+              ),
             ],
           ),
         ),

@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../models/word.dart';
 import '../models/progress.dart';
 import '../services/api_client.dart';
 import 'levels_provider.dart';
 
-part 'lesson_provider.g.dart';
+final lessonSessionProvider =
+    AsyncNotifierProvider.autoDispose.family<LessonSession, Word?, int>(
+        LessonSession.new);
 
-@riverpod
-class LessonSession extends _$LessonSession {
+class LessonSession extends AutoDisposeFamilyAsyncNotifier<Word?, int> {
   late List<Word> _words;
   int _current = 0;
   int _xpEarned = 0;
@@ -32,7 +32,9 @@ class LessonSession extends _$LessonSession {
     final word = _words[_current];
     final rating = correct ? 4 : 1;
     try {
-      final response = await ref.read(apiClientProvider).recordProgress(wordId: word.id, rating: rating);
+      final response = await ref
+          .read(apiClientProvider)
+          .recordProgress(wordId: word.id, rating: rating);
       _xpEarned += response.xpGain;
       if (correct) _correct++;
     } catch (_) {}

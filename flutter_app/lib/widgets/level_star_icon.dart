@@ -16,19 +16,21 @@ class LevelStarIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final tint = earned
+        ? kStarYellow
+        : Theme.of(context).dividerColor.withValues(alpha: 0.35);
+
+    // Tint + fade via the image color filter directly — avoids extra
+    // ColorFiltered/Opacity layers, and cacheWidth decodes at display size.
+    return Image.asset(
       kStarAsset,
       width: size,
       height: size,
       fit: BoxFit.contain,
-    );
-
-    return ColorFiltered(
-      colorFilter: ColorFilter.mode(
-        earned ? kStarYellow : Theme.of(context).dividerColor,
-        BlendMode.srcIn,
-      ),
-      child: Opacity(opacity: earned ? 1 : 0.35, child: image),
+      color: tint,
+      colorBlendMode: BlendMode.srcIn,
+      cacheWidth: (size * dpr).round(),
     );
   }
 }

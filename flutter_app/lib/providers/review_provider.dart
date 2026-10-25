@@ -1,28 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../models/progress.dart';
 import '../services/api_client.dart';
 
-part 'review_provider.g.dart';
-
-@riverpod
-Future<List<ReviewItem>> dueReviews(Ref ref) async {
+// Due-review sets are kept alive (not autoDispose) so switching to the Practice
+// tab renders from cache instead of re-hitting the network every visit. They are
+// explicitly invalidated when a lesson or a practice session finishes, which is
+// the only time they can change.
+final dueReviewsProvider = FutureProvider<List<ReviewItem>>((ref) {
   return ref.read(apiClientProvider).getDueReviews();
-}
+});
 
-@riverpod
-Future<List<ReviewItem>> meaningDueReviews(Ref ref) async {
+final meaningDueReviewsProvider = FutureProvider<List<ReviewItem>>((ref) {
   return ref.read(apiClientProvider).getDueReviews(puzzle: 'meaning');
-}
+});
 
-@riverpod
-Future<List<ReviewItem>> translationDueReviews(Ref ref) async {
+final translationDueReviewsProvider = FutureProvider<List<ReviewItem>>((ref) {
   return ref.read(apiClientProvider).getDueReviews(puzzle: 'translation');
-}
+});
 
-@riverpod
-class ReviewSession extends _$ReviewSession {
+final reviewSessionProvider =
+    AsyncNotifierProvider.autoDispose<ReviewSession, ReviewItem?>(
+        ReviewSession.new);
+
+class ReviewSession extends AutoDisposeAsyncNotifier<ReviewItem?> {
   late List<ReviewItem> _items;
   int _current = 0;
   int _totalXp = 0;
@@ -39,7 +40,9 @@ class ReviewSession extends _$ReviewSession {
   Future<void> rate(int rating) async {
     if (_items.isEmpty) return;
     final item = _items[_current];
-    final response = await ref.read(apiClientProvider).recordProgress(wordId: item.word.id, rating: rating);
+    final response = await ref
+        .read(apiClientProvider)
+        .recordProgress(wordId: item.word.id, rating: rating);
     _totalXp += response.xpGain;
     _ratings.add(rating);
     _current++;
@@ -62,5 +65,6 @@ class ReviewSession extends _$ReviewSession {
 
   int get totalXp => _totalXp;
   int get completedCount => _current;
-  double get accuracy => _ratings.isEmpty ? 0 : _ratings.where((r) => r >= 3).length / _ratings.length;
+  double get accuracy =>
+      _ratings.isEmpty ? 0 : _ratings.where((r) => r >= 3).length / _ratings.length;
 }

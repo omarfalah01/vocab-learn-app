@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'l10n/app_localizations.dart';
 import 'providers/theme_mode_provider.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 import 'services/api_client.dart';
+import 'services/supabase_config.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(
+    url: SupabaseConfig.url,
+    publishableKey: SupabaseConfig.publishableKey,
+  );
   final api = ApiClient();
   final hasStoredToken = await api.getToken() != null;
   runApp(
@@ -27,7 +33,14 @@ void main() async {
 class VocabApp extends ConsumerWidget {
   const VocabApp({super.key});
 
-  void _applySystemChrome(ThemeMode mode) {
+  /// The last style pushed to the platform. Setting the overlay style is a
+  /// platform channel call — skipping it when the mode has not changed keeps
+  /// every unrelated root rebuild off the channel.
+  static ThemeMode? _appliedChromeMode;
+
+  static void _applySystemChrome(ThemeMode mode) {
+    if (_appliedChromeMode == mode) return;
+    _appliedChromeMode = mode;
     final isDark = mode == ThemeMode.dark;
     final colors = isDark ? AppThemeColors.dark : AppThemeColors.light;
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(

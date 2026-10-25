@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, PostgrestException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,18 +46,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   String? _loginPasswordError(Object error) {
-    if (error is DioException && error.response?.statusCode == 401) {
-      return 'Incorrect password';
+    if (error is AuthException && error.message.toLowerCase().contains('invalid login')) {
+      return 'Incorrect email or password';
     }
     return null;
   }
 
   String _genericErrorMessage(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
-      return error.message ?? 'Something went wrong';
-    }
+    if (error is AuthException) return error.message;
+    if (error is PostgrestException) return error.message;
     return error.toString();
   }
 

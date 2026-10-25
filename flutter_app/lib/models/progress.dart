@@ -1,44 +1,70 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'word.dart';
 
-part 'progress.freezed.dart';
-part 'progress.g.dart';
+/// Spaced-repetition state for one word.
+class UserProgress {
+  final int id;
+  final String userId;
+  final int wordId;
+  final String status;
+  final int interval;
+  final double easeFactor;
+  final int repetitions;
+  final DateTime nextReview;
+  final DateTime? lastReview;
 
-@freezed
-class UserProgress with _$UserProgress {
-  const factory UserProgress({
-    required int id,
-    required int userId,
-    required int wordId,
-    required String status,
-    required int interval,
-    required double easeFactor,
-    required int repetitions,
-    required DateTime nextReview,
-    DateTime? lastReview,
-  }) = _UserProgress;
+  const UserProgress({
+    required this.id,
+    required this.userId,
+    required this.wordId,
+    required this.status,
+    required this.interval,
+    required this.easeFactor,
+    required this.repetitions,
+    required this.nextReview,
+    this.lastReview,
+  });
 
-  factory UserProgress.fromJson(Map<String, dynamic> json) => _$UserProgressFromJson(json);
+  static DateTime? _date(Object? raw) =>
+      raw == null ? null : DateTime.parse(raw as String);
+
+  factory UserProgress.fromJson(Map<String, dynamic> json) => UserProgress(
+        id: (json['id'] as num).toInt(),
+        userId: json['userId'] as String,
+        wordId: (json['wordId'] as num).toInt(),
+        status: json['status'] as String,
+        interval: (json['interval'] as num?)?.toInt() ?? 0,
+        easeFactor: (json['easeFactor'] as num?)?.toDouble() ?? 2.5,
+        repetitions: (json['repetitions'] as num?)?.toInt() ?? 0,
+        nextReview: _date(json['nextReview']) ?? DateTime.now(),
+        lastReview: _date(json['lastReview']),
+      );
 }
 
-@freezed
-class ReviewItem with _$ReviewItem {
-  const factory ReviewItem({
-    required UserProgress progress,
-    required Word word,
-  }) = _ReviewItem;
+class ReviewItem {
+  final UserProgress progress;
+  final Word word;
 
-  factory ReviewItem.fromJson(Map<String, dynamic> json) => _$ReviewItemFromJson(json);
+  const ReviewItem({required this.progress, required this.word});
+
+  factory ReviewItem.fromJson(Map<String, dynamic> json) => ReviewItem(
+        progress: UserProgress.fromJson(
+            Map<String, dynamic>.from(json['progress'] as Map)),
+        word: Word.fromJson(Map<String, dynamic>.from(json['word'] as Map)),
+      );
 }
 
-@freezed
-class ProgressResponse with _$ProgressResponse {
-  const factory ProgressResponse({
-    required UserProgress progress,
-    required int xpGain,
-  }) = _ProgressResponse;
+class ProgressResponse {
+  final UserProgress progress;
+  final int xpGain;
 
-  factory ProgressResponse.fromJson(Map<String, dynamic> json) => _$ProgressResponseFromJson(json);
+  const ProgressResponse({required this.progress, required this.xpGain});
+
+  factory ProgressResponse.fromJson(Map<String, dynamic> json) =>
+      ProgressResponse(
+        progress: UserProgress.fromJson(
+            Map<String, dynamic>.from(json['progress'] as Map)),
+        xpGain: (json['xpGain'] as num?)?.toInt() ?? 0,
+      );
 }
 
 // Used to pass lesson results to the complete screen

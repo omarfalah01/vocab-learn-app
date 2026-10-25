@@ -3,8 +3,20 @@ import { endpoints } from '../lib/api';
 import type { MediaType, Word } from '../lib/api';
 import { deleteMedia, uploadMedia, UploadError } from '../lib/storage';
 import { useStore } from '../lib/store';
+import { useNav } from '../lib/nav';
 import { SectionLevelPicker } from '../components/SectionLevelPicker';
-import { FileField, SelectField, Spinner, TextField, useToast } from '../components/ui';
+import {
+  Alert,
+  Card,
+  EmptyState,
+  FileField,
+  PageHead,
+  SelectField,
+  Spinner,
+  TextField,
+  useToast,
+} from '../components/ui';
+import { Icon } from '../components/icons';
 
 const PARTS_OF_SPEECH = [
   'noun',
@@ -32,9 +44,10 @@ const emptyForm = {
 
 export default function WordForm() {
   const { sections, levels, refresh } = useStore();
+  const { params } = useNav();
   const toast = useToast();
 
-  const [levelId, setLevelId] = useState<number>(levels[0]?.id ?? 0);
+  const [levelId, setLevelId] = useState<number>(params.levelId ?? levels[0]?.id ?? 0);
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,36 +133,31 @@ export default function WordForm() {
   if (!levels.length) {
     return (
       <>
-        <div className="page-head">
-          <h1 className="page-title">New word</h1>
-        </div>
-        <div className="card">
-          <div className="empty">Create a section and a level first — words belong to a level.</div>
-        </div>
+        <PageHead title="Words" />
+        <Card>
+          <EmptyState icon="levels" title="No levels to add words to">
+            Words belong to a level, so a section and a level come first.
+          </EmptyState>
+        </Card>
       </>
     );
   }
 
   return (
     <>
-      <div className="page-head">
-        <h1 className="page-title">New word</h1>
-        <p className="page-sub">
-          Add vocabulary to a level. Only the English and Kurdish text are required — everything
-          else is optional detail.
-        </p>
-      </div>
+      <PageHead
+        title="Words"
+        sub="Add vocabulary to a level. Only the English and Kurdish text are required — everything else is optional detail."
+      />
 
-      <div className="grid-2">
-        <form className="card" onSubmit={submit}>
-          <div className="card-head">
-            <div>
-              <h2 className="card-title">Word details</h2>
-              <p className="card-sub">Kurdish fields accept Sorani script and render right to left.</p>
-            </div>
-          </div>
-
-          {error ? <div className="alert alert-error">{error}</div> : null}
+      <div className="split">
+        <Card
+          as="form"
+          onSubmit={submit}
+          title="Word details"
+          sub="Kurdish fields accept Sorani script and render right to left."
+        >
+          {error ? <Alert kind="error">{error}</Alert> : null}
 
           <SectionLevelPicker sections={sections} levelId={levelId} onChange={setLevelId} />
 
@@ -260,25 +268,20 @@ export default function WordForm() {
                 !form.kurdishText.trim()
               }
             >
-              {busy ? <Spinner /> : null}
+              {busy ? <Spinner /> : <Icon name="plus" size={15} />}
               {busy ? 'Saving…' : 'Add word'}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setForm(emptyForm)}>
               Clear
             </button>
           </div>
-        </form>
+        </Card>
 
-        <div className="card" style={{ marginTop: 0 }}>
-          <div className="card-head">
-            <div>
-              <h2 className="card-title">Words in this level</h2>
-              <p className="card-sub">
-                {loadingWords ? 'Loading…' : `${words.length} word${words.length === 1 ? '' : 's'}`}
-              </p>
-            </div>
-          </div>
-
+        <Card
+          className="sticky-side"
+          title="Words in this level"
+          sub={loadingWords ? 'Loading…' : `${words.length} word${words.length === 1 ? '' : 's'}`}
+        >
           {words.length ? (
             <div className="table-wrap">
               <table>
@@ -312,9 +315,11 @@ export default function WordForm() {
               </table>
             </div>
           ) : (
-            <div className="empty">{loadingWords ? 'Loading…' : 'No words in this level yet.'}</div>
+            <EmptyState icon="words" title={loadingWords ? 'Loading…' : 'No words yet'}>
+              {loadingWords ? null : 'Words you add to this level show up here.'}
+            </EmptyState>
           )}
-        </div>
+        </Card>
       </div>
     </>
   );

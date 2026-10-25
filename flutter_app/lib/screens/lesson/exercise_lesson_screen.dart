@@ -19,7 +19,8 @@ class ExerciseLessonScreen extends ConsumerStatefulWidget {
   const ExerciseLessonScreen({super.key, required this.levelId});
 
   @override
-  ConsumerState<ExerciseLessonScreen> createState() => _ExerciseLessonScreenState();
+  ConsumerState<ExerciseLessonScreen> createState() =>
+      _ExerciseLessonScreenState();
 }
 
 class _ExerciseLessonScreenState extends ConsumerState<ExerciseLessonScreen> {
@@ -70,7 +71,9 @@ class _ExerciseLessonScreenState extends ConsumerState<ExerciseLessonScreen> {
       );
 
       try {
-        await ref.read(apiClientProvider).completeLevel(
+        await ref
+            .read(apiClientProvider)
+            .completeLevel(
               levelId: widget.levelId,
               xpEarned: xpEarned,
               stars: score.stars,
@@ -112,7 +115,9 @@ class _ExerciseLessonScreenState extends ConsumerState<ExerciseLessonScreen> {
       backgroundColor: colors.background,
       body: SafeArea(
         child: exercisesAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+          loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
           error: (e, _) => _Message(text: 'Could not load this lesson.\n$e'),
           data: (all) {
             if (_session == null || _renderable == null) {
@@ -127,7 +132,9 @@ class _ExerciseLessonScreenState extends ConsumerState<ExerciseLessonScreen> {
             }
 
             if (current == null) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
             }
 
             // Restart the per-question timer whenever a new step is shown.
@@ -163,6 +170,23 @@ class _ExerciseLessonScreenState extends ConsumerState<ExerciseLessonScreen> {
   }
 }
 
+// Built once. `transitionBuilder` runs on every frame of every question
+// change, and a CurvedAnimation constructed there would allocate — and attach
+// a listener it never disposes — each of those frames.
+final Animatable<double> _stepFade = CurveTween(curve: Curves.easeOutCubic);
+
+final Animatable<Offset> _stepSlide = Tween<Offset>(
+  begin: const Offset(0, 0.02),
+  end: Offset.zero,
+).chain(CurveTween(curve: Curves.easeOutCubic));
+
+Widget _buildStepTransition(Widget child, Animation<double> animation) {
+  return FadeTransition(
+    opacity: animation.drive(_stepFade),
+    child: SlideTransition(position: animation.drive(_stepSlide), child: child),
+  );
+}
+
 /// Soft fade with a tiny upward drift between questions.
 class _ExerciseTransitionSwitcher extends StatelessWidget {
   final int stepKey;
@@ -177,7 +201,9 @@ class _ExerciseTransitionSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRect(
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 620),
+        // Keep this short: the outgoing exercise (possibly holding a live
+        // video/audio player) stays alive until the transition finishes.
+        duration: const Duration(milliseconds: 320),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
         layoutBuilder: (currentChild, previousChildren) {
@@ -190,26 +216,12 @@ class _ExerciseTransitionSwitcher extends StatelessWidget {
             ],
           );
         },
-        transitionBuilder: (child, animation) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-          return FadeTransition(
-            opacity: curved,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.02),
-                end: Offset.zero,
-              ).animate(curved),
-              child: child,
-            ),
-          );
-        },
+        transitionBuilder: _buildStepTransition,
         child: KeyedSubtree(
           key: ValueKey<int>(stepKey),
-          child: child,
+          // Lets the fade composite as an opacity layer instead of doing a
+          // full-height saveLayer on every frame of every question change.
+          child: RepaintBoundary(child: child),
         ),
       ),
     );
@@ -243,9 +255,10 @@ class _TopBarState extends State<_TopBar> with SingleTickerProviderStateMixin {
     final target = widget.progress.clamp(0.0, 1.0);
     if ((target - _animation.value).abs() < 0.001) return;
 
-    _animation = Tween<double>(begin: _animation.value, end: target).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
+    _animation = Tween<double>(
+      begin: _animation.value,
+      end: target,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _controller.forward(from: 0);
   }
 
@@ -300,9 +313,17 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.school_outlined, size: 48, color: AppColors.primaryMid),
+            const Icon(
+              Icons.school_outlined,
+              size: 48,
+              color: AppColors.primaryMid,
+            ),
             const SizedBox(height: 16),
-            Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => context.pop(),

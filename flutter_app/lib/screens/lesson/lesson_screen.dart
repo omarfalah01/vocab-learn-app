@@ -6,7 +6,6 @@ import 'package:chewie/chewie.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../models/word.dart';
-import '../../models/progress.dart';
 import '../../providers/lesson_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
@@ -201,7 +200,7 @@ class _WordCardViewState extends State<_WordCardView> {
               : Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(Icons.image_outlined, size: 48, color: AppColors.primaryMid),
+                    const Icon(Icons.image_outlined, size: 48, color: AppColors.primaryMid),
                     if (word.videoUrl != null)
                       Positioned(
                         right: 10,
